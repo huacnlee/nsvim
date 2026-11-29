@@ -149,6 +149,7 @@ fn long_lines_wrap_into_rows_and_clicks_find_their_chars() {
         f.rows.iter().take(4).map(|r| if let Row::Line { number, .. } = r { number.clone() } else { String::new() }).collect();
     assert_eq!(numbers, ["1", "", "", "1"]);
     assert_eq!(f.caret.map(|c| (c.row, c.col)), Some((2, 4)));
+    assert_eq!(f.keys, [RowKey::Line(0, 0), RowKey::Line(0, 1), RowKey::Line(0, 2), RowKey::Line(1, 0), RowKey::Past(0)]);
     assert_eq!(pos_at(&ed, 1, 3.2), Some(Pos::new(0, 13)));
     assert_eq!(pos_at(&ed, 3, 0.0), Some(Pos::new(1, 0)));
     ed.opts.wrap = false;
@@ -265,4 +266,18 @@ fn visual_line_fills_whole_lines_and_the_tree_hides_the_caret() {
     assert!(matches!(f.rows[1], Row::Line { full: false, .. }));
     assert_eq!(f.caret.map(|c| (c.shape, c.visual, c.ch)), Some((Shape::Block, true, 'a')));
     assert_eq!(frame_with(&ed, &Look { hide_caret: true, ..Look::default() }, 2).caret, None);
+}
+
+#[test]
+fn a_row_keeps_its_key_when_the_view_scrolls() {
+    let text: String = (1..=10).map(|i| format!("line {i}\n")).collect();
+    let mut ed = editor_with(&text, "a.txt");
+    let before = frame(&ed, 4);
+    assert_eq!(before.keys, [RowKey::Line(0, 0), RowKey::Line(1, 0), RowKey::Line(2, 0), RowKey::Line(3, 0)]);
+    ed.doc_mut().view.top = 1;
+    let after = frame(&ed, 4);
+    assert_eq!(after.keys, [RowKey::Line(1, 0), RowKey::Line(2, 0), RowKey::Line(3, 0), RowKey::Line(4, 0)]);
+    assert_eq!(after.rows[0], before.rows[1], "the row of a line shows the same after a scroll");
+    ed.doc_mut().view.top = 8;
+    assert_eq!(frame(&ed, 4).keys, [RowKey::Line(8, 0), RowKey::Line(9, 0), RowKey::Past(0), RowKey::Past(1)]);
 }

@@ -31,7 +31,7 @@ fn a_row_of_code_is_one_terminal_cell() -> Result<(), String> {
     let f = write(dir.path(), "a.txt", "alpha\nbeta\n");
     let mut app = start(&f);
     app.wait_for("text:/beta/")?;
-    let h = app.screen().layout("id:row-0")?.ok_or("no row 0")?.bounds.size.height.0;
+    let h = app.screen().layout("id:line-0")?.ok_or("no line 0")?.bounds.size.height.0;
     assert_eq!(h, nsvim_native::TERMINAL_CELL_H);
     Ok(())
 }

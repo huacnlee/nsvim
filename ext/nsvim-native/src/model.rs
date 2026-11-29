@@ -119,6 +119,16 @@ pub enum Row {
     Past,
 }
 
+/// Which row a row is, the same on each frame: a piece of a buffer line, or the `n`th row past
+/// the last line. The text area keeps the views of a row while its key stays on screen, so a
+/// scroll makes only the rows that come in.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum RowKey {
+    /// The buffer line and the piece of it, 0 when the line does not wrap.
+    Line(usize, usize),
+    Past(usize),
+}
+
 /// How the cursor is drawn.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Shape {
@@ -176,6 +186,8 @@ pub enum Bottom {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Frame {
     pub rows: Vec<Row>,
+    /// The key of each row.
+    pub keys: Vec<RowKey>,
     pub caret: Option<Caret>,
     pub gutter: usize,
     /// The ruler's display column from the text's left edge.
@@ -403,7 +415,7 @@ pub fn frame_of(ed: &Editor, look: &Look, rows: usize, ix: usize, cols: usize, l
     let bottom = bottom(ed);
     let Some(doc) = ed.docs.get(ix) else {
         let gutter = gutter_cols(ed, look.numbers);
-        return Frame { rows: Vec::new(), caret: None, gutter, ruler: None, status, bottom, empty: true };
+        return Frame { rows: Vec::new(), keys: Vec::new(), caret: None, gutter, ruler: None, status, bottom, empty: true };
     };
     let buf = &doc.buf;
     let gutter = gutter_width(buf.line_count(), look.numbers);
@@ -430,6 +442,7 @@ pub fn frame_of(ed: &Editor, look: &Look, rows: usize, ix: usize, cols: usize, l
     let show_caret = live && ed.mode != Mode::Command && !look.hide_caret;
     let shape = shape(ed, look.cursor);
     let mut out = Vec::with_capacity(rows);
+    let mut keys = Vec::with_capacity(rows);
     let mut caret = None;
     for (r, line_runs) in runs.iter().enumerate() {
         if out.len() >= rows {
@@ -575,6 +588,7 @@ pub fn frame_of(ed: &Editor, look: &Look, rows: usize, ix: usize, cols: usize, l
                 }),
                 _ => None,
             };
+            keys.push(RowKey::Line(line, pi));
             out.push(Row::Line {
                 number,
                 current: current && pi == 0,
@@ -588,9 +602,10 @@ pub fn frame_of(ed: &Editor, look: &Look, rows: usize, ix: usize, cols: usize, l
             });
         }
     }
+    keys.extend((0..rows.saturating_sub(out.len())).map(RowKey::Past));
     out.resize(rows, Row::Past);
     let ruler = (look.ruler > left && !wrap).then(|| look.ruler - left);
-    Frame { rows: out, caret, gutter, ruler, status, bottom, empty: false }
+    Frame { rows: out, keys, caret, gutter, ruler, status, bottom, empty: false }
 }
 
 /// The chars an extra cursor's selection covers on `line`, as `[a, b)`.

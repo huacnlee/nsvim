@@ -335,3 +335,46 @@ fn bench_substitute_and_search() {
         budget(cmd, best, 10_000.0);
     }
 }
+
+/// The wheel over the text in the classic keymap, each turn from the event until the app is
+/// quiet: a mouse's one-line notches and a trackpad's small steps. The view must not stall a
+/// frame at 120 Hz (8.3 ms) on a turn.
+#[test]
+#[ignore]
+fn bench_wheel_scroll() {
+    let src = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/src/app/mod.rs")).unwrap().repeat(8);
+    let dir = scratch();
+    let file = write(dir.path(), "big.rs", &src);
+    let mut f = flow(&file, Some(&keymap_config("classic")));
+    f.ui.wait_for("id:text-area").unwrap();
+    let rows = f.read(|a| a.ed.rows);
+    eprintln!("wheel: {rows} rows on screen");
+    let h = 22.0;
+    let mut run = |what: &str, dy: f32, n: usize| {
+        let mut times: Vec<f64> = Vec::with_capacity(n);
+        let top0 = f.read(|a| a.ed.doc().view.top);
+        for _ in 0..n {
+            let t = Instant::now();
+            f.ui.wheel("id:text-area", common::point(0.0, dy)).unwrap();
+            times.push(ms(t));
+        }
+        let top1 = f.read(|a| a.ed.doc().view.top);
+        times.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        let p = |q: f64| times[((times.len() - 1) as f64 * q).round() as usize];
+        let mean = times.iter().sum::<f64>() / times.len() as f64;
+        eprintln!(
+            "{what:<34} n={n} mean {mean:.2} ms  p50 {:.2}  p95 {:.2}  max {:.2}  (top {top0} -> {top1})",
+            p(0.5),
+            p(0.95),
+            p(1.0)
+        );
+        p(0.95)
+    };
+    run("warm up, one line down", h, 20);
+    let line_down = run("mouse notch, one line down", h, 200);
+    let line_up = run("mouse notch, one line up", -h, 200);
+    let three = run("mouse notch, three lines down", 3.0 * h, 100);
+    let small = run("trackpad step, 2 pt down", 2.0, 400);
+    budget("p95 of a one-line wheel turn", line_down.max(line_up).max(three), 100.0);
+    budget("p95 of a trackpad step", small, 100.0);
+}

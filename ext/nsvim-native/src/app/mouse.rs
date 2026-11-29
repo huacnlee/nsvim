@@ -264,6 +264,25 @@ impl App {
         }
     }
 
+    /// True when the wheel turn `e` over the text scrolls no whole line or column. Then it only
+    /// adds to the rest, and `Session::wheel` skips the update, which runs every view again. A
+    /// trackpad sends many such small steps for each line.
+    pub fn text_wheel_holds(&mut self, e: &WheelEvent) -> bool {
+        if !self.cfg.mouse.scroll || !self.ed.has_doc() {
+            return true;
+        }
+        if e.mods.shift || e.dx.abs() > e.dy.abs() {
+            let d = if e.mods.shift { e.dy } else { e.dx };
+            return self.ed.opts.wrap || (-d / self.m.cw).round() == 0.0;
+        }
+        let rest = self.wheel_rest + -e.dy / self.m.row_h;
+        if rest.trunc() != 0.0 {
+            return false;
+        }
+        self.wheel_rest = rest;
+        true
+    }
+
     pub fn text_wheel(&mut self, e: WheelEvent, tx: &mut Tx) -> bool {
         if !self.cfg.mouse.scroll || !self.ed.has_doc() {
             return false;

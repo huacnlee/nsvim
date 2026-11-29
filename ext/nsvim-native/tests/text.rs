@@ -15,14 +15,14 @@ fn point(x: f32, y: f32) -> Point<Points> {
     Point { x: Points(x), y: Points(y) }
 }
 
-/// Whether the text of `row` that reads `text` has a background: selected or matched.
+/// Whether the text of buffer line `row` that reads `text` has a background: selected or matched.
 fn marked(app: &Headless, row: usize, text: &str) -> Result<bool, String> {
-    Ok(app.screen().span_style(&format!("id:row-{row} >> text:{text}"))?.background.is_some())
+    Ok(app.screen().span_style(&format!("id:line-{row} >> text:{text}"))?.background.is_some())
 }
 
 /// The height of a row of text.
 fn row_h(app: &Headless) -> f32 {
-    app.screen().layout("id:row-0").unwrap().unwrap().bounds.size.height.0
+    app.screen().layout("id:line-0").unwrap().unwrap().bounds.size.height.0
 }
 
 /// The point `dx`, `dy` from the top left of the view `sel` names, in the text area.
@@ -51,13 +51,13 @@ fn a_search_marks_its_matches_until_nohlsearch() -> Result<(), String> {
     assert!(!marked(&app, 1, "beta")?);
     type_text(&mut app, "/beta\n");
     app.wait_until("matches marked", Duration::from_secs(5), |s| {
-        s.span_style("id:row-1 >> text:beta").is_ok_and(|st| st.background.is_some())
+        s.span_style("id:line-1 >> text:beta").is_ok_and(|st| st.background.is_some())
     })?;
     assert!(marked(&app, 0, "beta")?);
     assert!(!marked(&app, 1, "gamma")?);
     type_text(&mut app, ":noh\n");
     app.wait_until("marks gone", Duration::from_secs(5), |s| {
-        s.span_style("id:row-1 >> text:beta").is_ok_and(|st| st.background.is_none())
+        s.span_style("id:line-1 >> text:beta").is_ok_and(|st| st.background.is_none())
     })?;
     Ok(())
 }
@@ -69,7 +69,7 @@ fn alt_click_adds_a_cursor_and_typing_edits_at_both() -> Result<(), String> {
     let mut app = start_files(&[&file], Some(&format!("{CONFIG}[keys]\nmap = \"classic\"\n")));
     app.wait_for("text:two")?;
     app.hold_keys("alt", true)?;
-    click(&mut app, "id:row-1 >> text:two", 1.0, 4.0)?;
+    click(&mut app, "id:line-1 >> text:two", 1.0, 4.0)?;
     app.hold_keys("alt", false)?;
     app.wait_for("id:extra-caret")?;
     type_text(&mut app, "X");
@@ -90,7 +90,7 @@ fn set_wrap_breaks_a_long_line_into_rows() -> Result<(), String> {
     type_text(&mut app, ":set wrap\n");
     app.wait_until("the line wraps", Duration::from_secs(5), |s| s.texts().iter().any(|t| t.trim_end().ends_with("w59")))?;
     assert!(!app.shows("w59"), "the end is on a row of its own: {}", texts(&app));
-    assert!(app.screen().matches("id:row-1 >> text:/^ ?w\\d\\d /")?, "row 2 goes on with the line: {}", texts(&app));
+    assert!(app.screen().matches("id:line-0-1 >> text:/^ ?w\\d\\d /")?, "row 2 goes on with the line: {}", texts(&app));
     Ok(())
 }
 
@@ -112,7 +112,7 @@ fn the_ruler_shows_at_its_column() -> Result<(), String> {
     let file = write(dir.path(), "a.txt", "x\n");
     let mut app = start_files(&[&file], Some(&format!("{CONFIG}[editor]\nruler = 80\n")));
     app.wait_for("id:ruler")?;
-    let (ruler, row) = (app.screen().layout("id:ruler")?.unwrap().bounds, app.screen().layout("id:row-0")?.unwrap().bounds);
+    let (ruler, row) = (app.screen().layout("id:ruler")?.unwrap().bounds, app.screen().layout("id:line-0")?.unwrap().bounds);
     assert!(ruler.origin.x.0 > row.origin.x.0 + 40.0, "the ruler is right of the text: {ruler:?}");
     type_text(&mut app, ":set cc=0\n");
     app.wait_for_gone("id:ruler", Duration::from_secs(5))?;
@@ -126,7 +126,7 @@ fn a_mouse_drag_selects_across_lines() -> Result<(), String> {
     let mut app = start(&file);
     app.wait_for("text:middle")?;
     let h = row_h(&app);
-    app.drag("id:row-0 >> text:first line", point(0.0, 2.0 * h), DragOptions::default())?;
+    app.drag("id:line-0 >> text:first line", point(0.0, 2.0 * h), DragOptions::default())?;
     app.wait_for("VISUAL")?;
     assert!(marked(&app, 1, "middle")?, "the middle line is selected: {}", texts(&app));
     assert!(marked(&app, 0, "line")?, "the end of the first line is selected");
@@ -140,12 +140,12 @@ fn a_double_click_selects_a_word_and_a_triple_click_the_line() -> Result<(), Str
     let file = write(dir.path(), "a.txt", "hello world\nnext\n");
     let mut app = start(&file);
     app.wait_for("text:hello world")?;
-    click(&mut app, "id:row-0 >> text:hello world", 2.0, 4.0)?;
-    click(&mut app, "id:row-0 >> text:hello world", 2.0, 4.0)?;
+    click(&mut app, "id:line-0 >> text:hello world", 2.0, 4.0)?;
+    click(&mut app, "id:line-0 >> text:hello world", 2.0, 4.0)?;
     app.wait_for("VISUAL")?;
     assert!(marked(&app, 0, "hello")?);
     assert!(!marked(&app, 0, "world")?);
-    click(&mut app, "id:row-0 >> text:hello world", 2.0, 4.0)?;
+    click(&mut app, "id:line-0 >> text:hello world", 2.0, 4.0)?;
     app.wait_for("V-LINE")?;
     assert!(marked(&app, 0, "world")?);
     Ok(())
@@ -158,13 +158,13 @@ fn a_click_moves_the_cursor_and_the_wheel_scrolls() -> Result<(), String> {
     let file = write(dir.path(), "a.txt", &text);
     let mut app = start(&file);
     app.wait_for("text:line 1")?;
-    click(&mut app, "id:row-2 >> text:line 3", 1.0, 4.0)?;
+    click(&mut app, "id:line-2 >> text:line 3", 1.0, 4.0)?;
     app.wait_for("3:1")?;
-    assert!(app.screen().matches("id:row-0 >> text:line 1")?);
+    assert!(app.screen().matches("id:line-0 >> text:line 1")?);
     app.wheel("id:text-area", point(0.0, 10.0 * row_h(&app)))?;
-    app.wait_until("scrolled down", Duration::from_secs(5), |s| !s.matches("id:row-0 >> text:line 1").unwrap_or(true))?;
+    app.wait_until("scrolled down", Duration::from_secs(5), |s| !s.matches("id:line-0 >> text:line 1").unwrap_or(true))?;
     app.wheel("id:text-area", point(0.0, -50.0 * row_h(&app)))?;
-    app.wait_until("back at the top", Duration::from_secs(5), |s| s.matches("id:row-0 >> text:line 1").unwrap_or(false))?;
+    app.wait_until("back at the top", Duration::from_secs(5), |s| s.matches("id:line-0 >> text:line 1").unwrap_or(false))?;
     Ok(())
 }
 
@@ -174,7 +174,7 @@ fn a_right_click_puts_the_cursor_there() -> Result<(), String> {
     let file = write(dir.path(), "a.txt", "one\ntwo\nthree\n");
     let mut app = start_files(&[&file], Some(&format!("{CONFIG}[mouse]\nright_click = true\n")));
     app.wait_for("text:three")?;
-    app.right_click("id:row-2 >> text:three")?;
+    app.right_click("id:line-2 >> text:three")?;
     app.wait_for("3:3")?;
     Ok(())
 }
@@ -244,8 +244,8 @@ fn diagnostics_sign_the_gutter_and_show_their_message() -> Result<(), String> {
     let diags = json!([{ "line": 0, "col": 4, "end_col": 5, "severity": 1, "message": "unused variable" }]);
     app.send_host_event("editor.lsp", json!({ "kind": "diagnostics", "diags": diags }))?;
     app.wait_for("text:/■ unused variable/")?;
-    assert!(app.screen().matches("id:row-0 >> text:E")?, "{}", texts(&app));
-    let underline = app.screen().span_style("id:row-0 >> text:x")?.decoration;
+    assert!(app.screen().matches("id:line-0 >> text:E")?, "{}", texts(&app));
+    let underline = app.screen().span_style("id:line-0 >> text:x")?.decoration;
     assert_ne!(underline, Default::default(), "the range is underlined");
     Ok(())
 }
@@ -284,7 +284,7 @@ fn the_block_cursor_draws_its_char_level_with_the_row() -> Result<(), String> {
         let b = app.screen().layout(sel).unwrap().unwrap_or_else(|| panic!("{sel} is not on screen")).bounds;
         b.origin.y.0 + b.size.height.0 / 2.0
     };
-    let (under, row, caret) = (mid("id:caret >> text:W"), mid("id:row-0 >> text:Wxyz"), mid("id:caret"));
+    let (under, row, caret) = (mid("id:caret >> text:W"), mid("id:line-0 >> text:Wxyz"), mid("id:caret"));
     assert!((under - caret).abs() < 0.5, "the char sits at {under}, the cell's middle is {caret}");
     assert!((under - row).abs() < 0.5, "the char sits at {under}, the row's text at {row}");
     Ok(())
@@ -298,7 +298,7 @@ fn a_mouse_drag_shows_the_selection_before_the_release() -> Result<(), String> {
     let mut app = start(&file);
     app.wait_for("text:middle")?;
     let h = row_h(&app);
-    app.drag_and_hold("id:row-0 >> text:first line", point(0.0, 2.0 * h), DragOptions::default())?;
+    app.drag_and_hold("id:line-0 >> text:first line", point(0.0, 2.0 * h), DragOptions::default())?;
     app.wait_for("VISUAL")?;
     assert!(marked(&app, 1, "middle")?, "the middle line is selected while dragging: {}", texts(&app));
     app.drop_held()?;

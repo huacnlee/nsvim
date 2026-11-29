@@ -411,6 +411,9 @@ impl Session {
     /// A wheel turn over the text area. `dy` is in points, positive scrolls down.
     pub fn wheel(&self, dx: f32, dy: f32, mods: Mods) {
         let e = WheelEvent { dx: -dx, dy: -dy, mods };
+        if self.app.with(|a| a.text_wheel_holds(&e)) {
+            return;
+        }
         self.update(|a, tx| a.text_wheel(e, tx));
     }
 
