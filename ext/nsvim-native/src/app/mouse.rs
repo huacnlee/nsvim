@@ -32,6 +32,20 @@ pub struct TextDrag {
 }
 
 impl App {
+    /// True when a press on the text places the cursor or selects: the pointer over the text is
+    /// then the I-beam, as in Zed. On the command line (`:`, `/`, `?`) the keys type there and a
+    /// press on the text does nothing, so the pointer is the arrow. A diff review and a mouse with
+    /// no press actions also show the arrow.
+    pub fn text_takes_presses(&self) -> bool {
+        let m = &self.cfg.mouse;
+        m.enabled
+            && (m.click || m.drag || m.double_click)
+            && self.ed.has_doc()
+            && !self.on_settings
+            && self.ed.mode != Mode::Command
+            && self.proposal_here().is_none()
+    }
+
     /// The text area's rect, from layout. Sets the rows and columns the keymaps scroll by.
     pub fn text_rect(&mut self, r: [f32; 4]) {
         self.m.text = r;

@@ -38,6 +38,8 @@ pub fn text_area(s: Session, keys: ElementRef, doc: Option<u64>, shown: Memo<boo
     let live = s.view(move |a| doc.is_none_or(|id| a.ed.has_doc() && a.ed.doc().id == id));
     let cell_w = computed(move || s.font.with(cell_width));
     let reviewing = s.view(move |a| a.proposal_here().is_some());
+    // The I-beam over the text while a press places the cursor, else the arrow (`App::text_takes_presses`).
+    let pointer = s.view(|a| if a.text_takes_presses() { Cursor::Text } else { Cursor::Default });
     let size = signal((0.0_f32, 0.0_f32));
     // The grid and the frame of a pane that is not live: its own size, its own document.
     let numbers_off = s.view(|a| a.cfg.editor.numbers == "off");
@@ -116,6 +118,7 @@ pub fn text_area(s: Session, keys: ElementRef, doc: Option<u64>, shown: Memo<boo
         // The panes' tab bars drag the window (`src/panes.tsx`). The text under them does not.
         .window_drag(false)
         .bg(move || color("background"))
+        .style_with(move |st| st.cursor(pointer.get()))
         .test_id(&test_id)
         .element_ref(&area)
         .on_layout(move |b: &Bounds<Points>| {
@@ -265,7 +268,8 @@ fn line(g: Grid, font: &CodeFont, gutter: usize, row: Row) -> AnyElement {
     if current {
         number_text = number_text.font_weight(FontWeight::BOLD);
     }
-    let mut gut = view().flex_row().w(px(gutter as f32 * g.cell_w)).flex_shrink_0().child(
+    // A press on the line numbers selects lines, not a place in the text: the arrow, as in Zed.
+    let mut gut = view().flex_row().w(px(gutter as f32 * g.cell_w)).flex_shrink_0().cursor(Cursor::Default).child(
         view()
             .flex_row()
             .w(px(2.0 * g.cell_w))
@@ -350,7 +354,7 @@ fn past(g: Grid, font: &CodeFont, gutter: usize) -> AnyElement {
         .flex_row()
         .h(px(g.cell_h))
         .items_center()
-        .child(view().w(px(gutter as f32 * g.cell_w)))
+        .child(view().w(px(gutter as f32 * g.cell_w)).cursor(Cursor::Default))
         .child(code_text(font, "~").text_color(move || color("border")))
         .into_element()
 }

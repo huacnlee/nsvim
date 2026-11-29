@@ -90,7 +90,14 @@ fn anchored(s: Session, x: f32, row: usize, below: bool, popup: impl IntoElement
 
 /// The look every popup shares: a raised panel with a border.
 fn panel() -> View {
-    view().rounded(px(6.0)).border(px(1.0)).border_color(move || color("border")).bg(move || color("muted")).shadow_md()
+    // A popup is no text to place the cursor in: the arrow, also over the I-beam's area.
+    view()
+        .cursor(Cursor::Default)
+        .rounded(px(6.0))
+        .border(px(1.0))
+        .border_color(move || color("border"))
+        .bg(move || color("muted"))
+        .shadow_md()
 }
 
 /// The token of a completion item's kind.
@@ -128,6 +135,7 @@ fn completion(s: Session, font: &CodeFont, l: List) -> impl IntoElement {
                 .rounded(px(2.0))
                 .bg(move || if on { color("selection") } else { color("selection").opacity(0.0) })
                 .role(AccessibilityRole::Option)
+                .cursor_pointer()
                 .on_press(move || s.update(|a, _| a.pick_completion(j)))
                 .child(name)
                 .child(view().flex_1())

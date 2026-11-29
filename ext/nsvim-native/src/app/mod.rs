@@ -23,6 +23,8 @@ mod lifecycle_tests;
 pub mod lsp;
 pub mod menu;
 pub mod mouse;
+#[cfg(test)]
+mod mouse_tests;
 pub mod palette;
 #[cfg(test)]
 mod palette_tests;
