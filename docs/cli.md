@@ -62,6 +62,10 @@ brings the window forward, and exits at once. On Wayland, the new process passes
 `XDG_ACTIVATION_TOKEN`, so the window takes focus. `nvim` with no file only brings the
 window forward. `--new` skips this and always opens a new window.
 
+When no window runs for the project, a start from a terminal opens the window in a process of
+its own and gives the prompt back at once. Closing the terminal or pressing Ctrl-C leaves the
+window open. `--wait` keeps the terminal until the buffer closes.
+
 ### The terminal editor
 
 NsVim opens a window, from a launcher (Finder, the Start menu, a desktop entry) and from a

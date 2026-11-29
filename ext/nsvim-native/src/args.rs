@@ -30,9 +30,10 @@ Examples:
   PROGRAM ctl --help          drive the running editor
   PROGRAM mcp                 serve the running editor to AI agents, over stdio
 
-nsvim opens a window, also from a terminal. --tui edits in the terminal instead. A path
-opens in the window already running for its project, when there is one. With no path, from
-a launcher or in the home folder, nsvim opens the last project, with its files and cursors.
+nsvim opens a window, also from a terminal, and gives the prompt back at once. --tui edits
+in the terminal instead. A path opens in the window already running for its project, when
+there is one. With no path, from a launcher or in the home folder, nsvim opens the last
+project, with its files and cursors.
 
 Options:
   --wait          return when the last file's buffer closes
@@ -124,6 +125,26 @@ pub fn wants_tui() -> bool {
 /// `wants_tui` with its inputs given. No display means the terminal: there is no window to open.
 fn in_terminal(tui: bool, terminal: bool, no_display: bool, dev: bool) -> bool {
     !dev && (no_display || (terminal && tui))
+}
+
+/// Set on the window process that a terminal start hands the window to, so it opens the window
+/// and does not hand it on again.
+pub const DETACHED_ENV: &str = "NSVIM_DETACHED";
+
+/// True when this start, from a terminal, should open the window in a process of its own and
+/// give the prompt back at once. `--wait` keeps the terminal until the buffer closes, `nsh run`
+/// and `EDITOR_TIMING` keep their output there, and the handed-on process opens the window.
+pub fn detaches(wait: bool) -> bool {
+    use std::io::IsTerminal;
+    let terminal = std::io::stdin().is_terminal() || std::io::stdout().is_terminal() || std::io::stderr().is_terminal();
+    let keep = std::env::var_os("NSH_DEV_APP_DIR").is_some() || std::env::var_os("EDITOR_TIMING").is_some();
+    detach_from(cfg!(unix), terminal, wait, keep)
+}
+
+/// `detaches` with its inputs given. Windows needs none: `nsvim.exe` is a window program, which
+/// a console does not wait for.
+fn detach_from(unix: bool, terminal: bool, wait: bool, keep: bool) -> bool {
+    unix && terminal && !wait && !keep
 }
 
 /// The project root and the files to open, with a cursor position when one was given. No root:
@@ -289,6 +310,15 @@ mod tests {
         assert!(!in_terminal(false, false, false, false), "a launcher opens a window");
         assert!(in_terminal(false, false, true, false), "no display, no window");
         assert!(!in_terminal(true, true, false, true), "nsh run opens a window");
+    }
+
+    #[test]
+    fn a_terminal_start_gives_the_prompt_back_unless_it_waits() {
+        assert!(detach_from(true, true, false, false), "nvim . in a terminal returns at once");
+        assert!(!detach_from(true, true, true, false), "--wait holds the terminal");
+        assert!(!detach_from(true, false, false, false), "a launcher has no terminal to free");
+        assert!(!detach_from(true, true, false, true), "nsh run and EDITOR_TIMING keep the terminal");
+        assert!(!detach_from(false, true, false, false), "Windows: a window program does not hold the console");
     }
 
     #[test]

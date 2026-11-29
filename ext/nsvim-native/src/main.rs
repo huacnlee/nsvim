@@ -35,6 +35,12 @@ fn main() -> std::process::ExitCode {
     if args::wants_tui() {
         return tui::main();
     }
+    // The window process a terminal start handed on. Its own children (a shell in the
+    // terminal, `nvim .` there) are new starts again.
+    if std::env::var_os(args::DETACHED_ENV).is_some() {
+        // SAFETY: no other thread runs yet.
+        unsafe { std::env::remove_var(args::DETACHED_ENV) };
+    }
     // The screens are App.tsx, built to `nsh/bundle.nshc` next to this program (`nsh build`, or
     // `nsh run` in development). The runner reads it and links the app's Rust components.
     platform::set_ui_sets(vec![nsh_base::registry(), nsvim_native::registry()]);
@@ -66,11 +72,47 @@ fn without_window() -> Option<i32> {
     if args::wants_tui() {
         return None;
     }
-    if new {
-        return None;
+    if !new {
+        let (root, files) = args::targets();
+        if let Some(code) = ipc::client::open_in_running(&root.unwrap_or_else(args::no_project_dir), &files, wait) {
+            return Some(code);
+        }
     }
-    let (root, files) = args::targets();
-    ipc::client::open_in_running(&root.unwrap_or_else(args::no_project_dir), &files, wait)
+    if std::env::var_os(args::DETACHED_ENV).is_none() && args::detaches(wait) {
+        return detach();
+    }
+    None
+}
+
+#[cfg(unix)]
+/// Opens the window in a new process of its own, with the same arguments, folder and
+/// environment, and returns at once, so `nvim .` gives the terminal back. The new process has
+/// its own process group and no terminal, so Ctrl-C and closing the terminal leave the window
+/// open. When it cannot start, this process opens the window itself.
+fn detach() -> Option<i32> {
+    use std::os::unix::process::CommandExt;
+    use std::process::{Command, Stdio};
+    let exe = std::env::current_exe().ok()?;
+    let child = Command::new(exe)
+        .args(std::env::args_os().skip(1))
+        .env(args::DETACHED_ENV, "1")
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .process_group(0)
+        .spawn();
+    match child {
+        Ok(_) => Some(0),
+        Err(e) => {
+            eprintln!("nsvim: could not open the window in the background ({e}), opening it here");
+            None
+        }
+    }
+}
+
+#[cfg(not(unix))]
+fn detach() -> Option<i32> {
+    None
 }
 
 /// On the web, the page runs App.tsx with the library. This program has nothing to do there.
