@@ -161,9 +161,11 @@ fn a_click_moves_the_cursor_and_the_wheel_scrolls() -> Result<(), String> {
     click(&mut app, "id:line-2 >> text:line 3", 1.0, 4.0)?;
     app.wait_for("3:1")?;
     assert!(app.screen().matches("id:line-0 >> text:line 1")?);
-    app.wheel("id:text-area", point(0.0, 10.0 * row_h(&app)))?;
+    // The row of line 0 leaves the screen as it scrolls: measure it first.
+    let h = row_h(&app);
+    app.wheel("id:text-area", point(0.0, 10.0 * h))?;
     app.wait_until("scrolled down", Duration::from_secs(5), |s| !s.matches("id:line-0 >> text:line 1").unwrap_or(true))?;
-    app.wheel("id:text-area", point(0.0, -50.0 * row_h(&app)))?;
+    app.wheel("id:text-area", point(0.0, -50.0 * h))?;
     app.wait_until("back at the top", Duration::from_secs(5), |s| s.matches("id:line-0 >> text:line 1").unwrap_or(false))?;
     Ok(())
 }

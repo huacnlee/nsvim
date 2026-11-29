@@ -362,12 +362,7 @@ fn bench_wheel_scroll() {
         times.sort_by(|a, b| a.partial_cmp(b).unwrap());
         let p = |q: f64| times[((times.len() - 1) as f64 * q).round() as usize];
         let mean = times.iter().sum::<f64>() / times.len() as f64;
-        eprintln!(
-            "{what:<34} n={n} mean {mean:.2} ms  p50 {:.2}  p95 {:.2}  max {:.2}  (top {top0} -> {top1})",
-            p(0.5),
-            p(0.95),
-            p(1.0)
-        );
+        eprintln!("{what:<34} n={n} mean {mean:.2} ms  p50 {:.2}  p95 {:.2}  max {:.2}  (top {top0} -> {top1})", p(0.5), p(0.95), p(1.0));
         p(0.95)
     };
     run("warm up, one line down", h, 20);
