@@ -79,7 +79,7 @@ pub fn recent(current: &Path) -> Vec<PathBuf> {
     recent_in(&read_dir(), current, dirs::home_dir().as_deref())
 }
 
-/// The project of the newest session that still exists, not the home folder: the project to
+/// The project of the newest session that still exists, not the home folder or `/`: the project to
 /// open when the command line names none.
 pub fn last() -> Option<PathBuf> {
     last_in(&read_dir(), dirs::home_dir().as_deref())
@@ -92,8 +92,14 @@ fn last_in(state: &Path, home: Option<&Path>) -> Option<PathBuf> {
     found.sort_by_key(|e| std::cmp::Reverse(e.0));
     found.into_iter().find_map(|(_, file)| {
         let s: Session = toml::from_str(&std::fs::read_to_string(file).ok()?).ok()?;
-        (s.root.is_dir() && Some(s.root.as_path()) != home).then_some(s.root)
+        (is_project(&s.root) && Some(s.root.as_path()) != home).then_some(s.root)
     })
+}
+
+/// A folder that still exists and is not a filesystem root. A launcher starts the app in `/`,
+/// and a session saved there (a restart that lost its folder, issue #79) names no project.
+fn is_project(root: &Path) -> bool {
+    root.parent().is_some() && root.is_dir()
 }
 
 /// How many recent projects `recent` gives at most.
@@ -108,7 +114,7 @@ fn recent_in(state: &Path, current: &Path, home: Option<&Path>) -> Vec<PathBuf> 
             let s: Session = toml::from_str(&std::fs::read_to_string(e.path()).ok()?).ok()?;
             Some((when, s.root))
         })
-        .filter(|(_, root)| root != current && Some(root.as_path()) != home && root.is_dir())
+        .filter(|(_, root)| root != current && Some(root.as_path()) != home && is_project(root))
         .collect();
     found.sort_by_key(|e| std::cmp::Reverse(e.0));
     let mut out: Vec<PathBuf> = Vec::new();
@@ -187,5 +193,26 @@ mod recent_tests {
             f.set_modified(now - std::time::Duration::from_secs(age)).unwrap();
         }
         assert_eq!(last_in(state.path(), Some(&home)), Some(new), "the home folder is no project");
+    }
+
+    #[test]
+    fn a_session_of_the_filesystem_root_is_no_last_or_recent_project() {
+        // Issue #79: a restart that opened `/` saved a session for it, and every later launch
+        // from the Dock then opened `/` again.
+        let state = tempfile::tempdir().unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let project = dir.path().join("proj");
+        std::fs::create_dir_all(&project).unwrap();
+        std::fs::create_dir_all(state.path().join("sessions")).unwrap();
+        let now = std::time::SystemTime::now();
+        let root = PathBuf::from("/");
+        for (r, age) in [(&project, 20), (&root, 10)] {
+            let path = path_in(state.path(), r);
+            std::fs::write(&path, toml::to_string(&Session { root: r.clone(), ..Default::default() }).unwrap()).unwrap();
+            let f = std::fs::File::options().write(true).open(&path).unwrap();
+            f.set_modified(now - std::time::Duration::from_secs(age)).unwrap();
+        }
+        assert_eq!(last_in(state.path(), None), Some(project.clone()));
+        assert_eq!(recent_in(state.path(), Path::new("/elsewhere"), None), vec![project]);
     }
 }
