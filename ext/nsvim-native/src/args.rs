@@ -147,6 +147,24 @@ fn detach_from(unix: bool, terminal: bool, wait: bool, keep: bool) -> bool {
     unix && terminal && !wait && !keep
 }
 
+/// The arguments for the window process that a terminal start hands on, with each relative
+/// path made absolute from `cwd`, the folder the start ran in. That process keeps them for
+/// good: a restart (an update's Install and Relaunch, `Application.restart()`) starts the window
+/// again with the same arguments. On macOS it starts the `.app` through Launch Services, in `/`,
+/// so a relative path then names a folder under `/`: `nvim .` would reopen `/`, without the
+/// project's session. Flags and `+LINE` stay as they are.
+pub fn handed_on(cwd: &Path, args: &[std::ffi::OsString]) -> Vec<std::ffi::OsString> {
+    args.iter()
+        .map(|a| {
+            let s = a.to_string_lossy();
+            if s.starts_with("--") || s == "-g" || s.starts_with('+') || Path::new(a).is_absolute() {
+                return a.clone();
+            }
+            clean(&cwd.join(a)).into_os_string()
+        })
+        .collect()
+}
+
 /// The project root and the files to open, with a cursor position when one was given. No root:
 /// the start names no project and there is no last one, so the welcome page shows.
 pub fn targets() -> (Option<PathBuf>, Vec<(PathBuf, Option<Pos>)>) {
@@ -282,6 +300,24 @@ mod tests {
         std::fs::write(dir.path().join("Cargo.toml"), "").unwrap();
         std::fs::create_dir_all(dir.path().join("src/ui")).unwrap();
         assert_eq!(project_root(&dir.path().join("src/ui")).as_deref(), Some(dir.path()));
+    }
+
+    #[test]
+    fn the_handed_on_paths_are_absolute_so_a_restart_in_the_root_folder_opens_the_project() {
+        let dir = tempfile::tempdir().unwrap();
+        let project = dir.path().join("proj");
+        std::fs::create_dir_all(project.join("src")).unwrap();
+        let args: Vec<std::ffi::OsString> = [".", "src/a.rs:3", "+2", "--wait", "-g", "/etc/hosts"].iter().map(Into::into).collect();
+        let handed = handed_on(&project, &args);
+        let handed: Vec<String> = handed.iter().map(|a| a.to_string_lossy().into_owned()).collect();
+        let want = |p: &Path| p.display().to_string();
+        assert_eq!(
+            handed,
+            [want(&project), want(&project.join("src/a.rs:3")), "+2".into(), "--wait".into(), "-g".into(), "/etc/hosts".into()]
+        );
+        // macOS restarts the app in `/`.
+        let (root, _) = targets_in(Path::new("/"), &handed[..1]);
+        assert_eq!(root, Some(project));
     }
 
     fn argv(args: &[&str]) -> Vec<String> {

@@ -85,16 +85,22 @@ fn without_window() -> Option<i32> {
 }
 
 #[cfg(unix)]
-/// Opens the window in a new process of its own, with the same arguments, folder and
-/// environment, and returns at once, so `nvim .` gives the terminal back. The new process has
+/// Opens the window in a new process of its own, with the same arguments (paths made absolute),
+/// folder and environment, and returns at once, so `nvim .` gives the terminal back. The new process has
 /// its own process group and no terminal, so Ctrl-C and closing the terminal leave the window
 /// open. When it cannot start, this process opens the window itself.
 fn detach() -> Option<i32> {
     use std::os::unix::process::CommandExt;
     use std::process::{Command, Stdio};
     let exe = std::env::current_exe().ok()?;
+    let args: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
+    // A restart starts the window process again with these arguments, maybe in another folder.
+    let args = match std::env::current_dir() {
+        Ok(cwd) => args::handed_on(&cwd, &args),
+        Err(_) => args,
+    };
     let child = Command::new(exe)
-        .args(std::env::args_os().skip(1))
+        .args(args)
         .env(args::DETACHED_ENV, "1")
         .stdin(Stdio::null())
         .stdout(Stdio::null())
