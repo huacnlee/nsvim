@@ -108,6 +108,10 @@ function Tab(props: { tab: () => TabState | undefined; index: () => number; font
           }}
           onContextMenu={(e: ContextMenuEvent) => then(() => Tabs.openMenu(props.index(), e.pagePosition.x, e.pagePosition.y))}
         >
+          {/* The tab of the file with the keys has a line in the accent colour at its top. */}
+          <If when={tab().on}>
+            <View class="absolute top-0 left-0 right-0 h-[2px] bg-primary" testID={`tab-on-${props.index()}`} />
+          </If>
           <Label font={props.font} on={tab().on} text={tab().name} />
           {/* Only the mark's square takes the click, not the tab's full height. */}
           <View
@@ -232,7 +236,10 @@ export function Panes(props: { font: () => Font; lead: () => number }) {
           )}
           groupClass="bg-background"
           tabBarClass="flex-row h-9 bg-muted border-b border-border"
-          tabClass="h-9 cursor-pointer selected:bg-surface-raised hover:bg-surface-raised/50"
+          // The displayed tab of each pane takes the colour of the text below it, between two
+          // lines, so it joins its file. `aria-selected:` comes after `hover:`, so a pointer over
+          // it does not change it.
+          tabClass="h-9 cursor-pointer border-x border-transparent hover:bg-surface-raised/50 aria-selected:bg-background aria-selected:border-border"
           contentClass="bg-background"
           dropIndicatorClass="bg-primary/15 border border-primary"
           handleClass="bg-border"

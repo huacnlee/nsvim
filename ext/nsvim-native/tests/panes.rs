@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use common::{scratch, start_files, typ, type_text, write};
 use nsh_engine::{Bounds, Point, Points};
-use nsh_testing::{DragOptions, Headless};
+use nsh_testing::{DragOptions, Headless, Screen};
 
 const WAIT: Duration = Duration::from_secs(5);
 
@@ -23,6 +23,15 @@ fn panes(app: &Headless) -> Vec<Bounds<Points>> {
         .into_iter()
         .filter(|n| n.test_id.as_deref().is_some_and(|t| t.starts_with("pane-")))
         .map(|n| n.bounds)
+        .collect()
+}
+
+/// The index of each tab that shows the accent line of the file with the keys.
+fn accent_tabs(s: &Screen) -> Vec<String> {
+    s.layout_nodes()
+        .into_iter()
+        .filter_map(|n| n.test_id.filter(|t| t.starts_with("tab-on-")))
+        .map(|t| t["tab-on-".len()..].to_string())
         .collect()
 }
 
@@ -91,10 +100,12 @@ fn vsplit_and_split_move_the_tab_to_a_new_pane_and_ctrl_w_moves_the_keys() -> Re
     assert_eq!(two.len(), 2, "two panes: {two:?}");
     assert!(two[1].origin.x.0 > two[0].origin.x.0 && (two[1].origin.y.0 - two[0].origin.y.0).abs() < 1.0, "side by side: {two:?}");
     has_file(&mut app, "c.txt")?;
+    app.wait_until("only the tab of c.txt has the accent line", WAIT, |s| accent_tabs(s) == ["2"])?;
 
     // Ctrl w k gives the keys to the pane on the left, Ctrl w l back to the right.
     typ(&mut app, &["ctrl+w", "k"]);
     has_file(&mut app, "b.txt")?;
+    app.wait_until("only the tab of b.txt has the accent line", WAIT, |s| accent_tabs(s) == ["1"])?;
     typ(&mut app, &["ctrl+w", "l"]);
     has_file(&mut app, "c.txt")?;
 
