@@ -123,7 +123,8 @@ pub enum Effect {
     },
     /// Run `App::poll` again after this delay.
     WakeAfter(Duration),
-    /// Open this folder as a project, in a window of its own.
+    /// Open this folder or file as `nvim <path>` does: in the editor running for its project,
+    /// else in a window of its own.
     OpenProject(std::path::PathBuf),
     /// Show this file or folder, selected, in the system's file manager.
     Reveal(std::path::PathBuf),

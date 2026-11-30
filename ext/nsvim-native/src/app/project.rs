@@ -20,6 +20,9 @@ fn shown_from(root: &Path, home: Option<&Path>) -> String {
     }
 }
 
+/// Files the system opens the app with at launch come within this time of the start.
+const LAUNCH_FILES_SECS: f64 = 3.0;
+
 impl App {
     /// Opens `root` as a project in a window of its own. This window closes when it has no
     /// file open, so opening a project right after start feels like opening it here.
@@ -32,6 +35,35 @@ impl App {
         }
         tx.open_project(root);
         if !self.ed.has_doc() {
+            self.quit(tx);
+        }
+    }
+
+    /// Opens the files the system opens the app with: Open With, a double click in the file
+    /// manager, a drop on the app's icon. A file of this project opens here. Another path opens
+    /// as `nvim <path>` does: in the editor running for its project, else in a window of its
+    /// own. This window then closes when it has no file open, or when it only restored the last
+    /// project for a launch that the files started.
+    pub fn open_files(&mut self, paths: Vec<PathBuf>, tx: &mut Tx) {
+        let here = self.welcome.is_none();
+        let (mut opened, mut handed) = (false, false);
+        for path in paths {
+            if here && path.is_file() && path.starts_with(&self.ed.root) {
+                self.overlay = super::Overlay::None;
+                self.open_path(path, None);
+                opened = true;
+            } else if path != self.ed.root {
+                tx.open_project(path);
+                handed = true;
+            }
+        }
+        if opened {
+            // The file comes after the session's files, and it is the one to show.
+            self.restore_active = None;
+            self.raise = Some(None);
+        }
+        let for_files = self.bare_start && self.clock < LAUNCH_FILES_SECS;
+        if handed && !opened && (!self.ed.has_doc() || for_files) {
             self.quit(tx);
         }
     }
@@ -109,5 +141,69 @@ mod flow_tests {
         a.open_project(PathBuf::from("/project"), &mut tx);
         a.open_project(PathBuf::from("/no/such/folder"), &mut tx);
         assert!(tx.effects.is_empty());
+    }
+
+    fn with_doc(a: &mut App) {
+        use editor::buffer::Buffer;
+        use editor::editor::Doc;
+        a.ed.docs.push(Doc::new(Buffer::from_str("one\n")));
+    }
+
+    #[test]
+    fn a_file_of_this_project_opens_here() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("notes.md");
+        std::fs::write(&file, "# Notes\n").unwrap();
+        let mut a = app(dir.path().to_path_buf());
+        let mut tx = Tx::new();
+        a.open_files(vec![file], &mut tx);
+        assert!(tx.effects.is_empty());
+        assert!(a.raise.is_some());
+    }
+
+    #[test]
+    fn a_file_of_another_project_opens_as_nvim_file_does() {
+        let other = tempfile::tempdir().unwrap();
+        let file = other.path().join("lib.rs");
+        std::fs::write(&file, "fn b() {}\n").unwrap();
+        let mut a = app(PathBuf::from("/project"));
+        with_doc(&mut a);
+        a.clock = 1.0;
+        let mut tx = Tx::new();
+        a.open_files(vec![file.clone()], &mut tx);
+        assert!(matches!(tx.effects.as_slice(), [Effect::OpenProject(p)] if *p == file));
+    }
+
+    #[test]
+    fn a_window_the_launch_restored_gives_its_place_to_the_files() {
+        let other = tempfile::tempdir().unwrap();
+        let file = other.path().join("lib.rs");
+        std::fs::write(&file, "fn b() {}\n").unwrap();
+        let mut a = app(PathBuf::from("/project"));
+        with_doc(&mut a);
+        a.bare_start = true;
+        a.clock = 1.0;
+        let mut tx = Tx::new();
+        a.open_files(vec![file.clone()], &mut tx);
+        assert!(tx.effects.iter().any(|e| matches!(e, Effect::Quit)));
+        // Later, the user works in the window: it stays.
+        a.exited = false;
+        a.clock = 60.0;
+        let mut tx = Tx::new();
+        a.open_files(vec![file], &mut tx);
+        assert!(!tx.effects.iter().any(|e| matches!(e, Effect::Quit)));
+    }
+
+    #[test]
+    fn the_welcome_window_hands_the_file_on_and_closes() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("readme.txt");
+        std::fs::write(&file, "text\n").unwrap();
+        let mut a = app(dir.path().to_path_buf());
+        a.start_welcome_with(Vec::new());
+        let mut tx = Tx::new();
+        a.open_files(vec![file.clone()], &mut tx);
+        assert!(matches!(tx.effects.first(), Some(Effect::OpenProject(p)) if *p == file));
+        assert!(tx.effects.iter().any(|e| matches!(e, Effect::Quit)));
     }
 }

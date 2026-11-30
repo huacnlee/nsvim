@@ -360,6 +360,13 @@ impl Session {
                 me.poll();
             }
         });
+        // Files the system opens the app with, those that started it included.
+        spawn(async move {
+            loop {
+                let paths = next_open_files().await;
+                me.update(|a, tx| a.open_files(paths, tx));
+            }
+        });
         // The first poll sets the title and opens what is ready.
         set_timeout(Duration::from_millis(1), move || me.poll());
     }

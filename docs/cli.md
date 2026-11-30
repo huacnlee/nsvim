@@ -72,7 +72,8 @@ NsVim opens a window, from a launcher (Finder, the Start menu, a desktop entry) 
 terminal alike. With no path, from a launcher or in the home folder, it opens the last
 project you had open, with its files and cursors. With no last project, it shows the welcome
 page: a new file, a folder, a project, Settings, the keys and the recent projects. The home
-folder is never a project of its own. `--tui` edits in the terminal instead, as
+folder is never a project of its own. A file opened with NsVim from the file manager (Open
+With, a double click, a drop on the app icon) opens as `nvim <file>` does. `--tui` edits in the terminal instead, as
 vim does: over SSH, in tmux, or anywhere you type `nvim --tui`. The old `-g` flag is still
 accepted and changes nothing. It is the same editor. It runs the same screens and the same Rust core, so
 the keymaps, the finder, search, the file tree, git signs, the language servers, settings and

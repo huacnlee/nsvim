@@ -238,6 +238,9 @@ pub struct App {
     pub welcome: Option<Vec<PathBuf>>,
     /// The find bar over the panes, while it shows.
     pub find: Option<find::FindBar>,
+    /// A launcher started the window with no path, and it restored the last project. Files the
+    /// system opens the app with at launch then come right after (`open_files`).
+    pub bare_start: bool,
 }
 
 impl App {
@@ -261,6 +264,7 @@ impl App {
         let mut app = App::new(cfg, root.clone(), first, omarchy);
         app.config_file = Some(config::config_path());
         app.migration = migration;
+        app.bare_start = targets.is_empty() && std::env::current_dir().ok().as_deref() != Some(root.as_path());
         app.to_open = targets;
         if no_project {
             app.start_welcome()
@@ -355,6 +359,7 @@ impl App {
             migration: Default::default(),
             update: None,
             welcome: None,
+            bare_start: false,
             find: None,
         }
     }
