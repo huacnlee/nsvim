@@ -491,7 +491,7 @@ fn the_close_button_takes_only_its_square() -> Result<(), String> {
 }
 
 /// The line under the tab bar runs on past the last tab: the bar's end, after its tabs, is as
-/// tall as a tab and reaches from the last tab to the end of the bar.
+/// tall as the bar and reaches from the last tab to the end of the bar.
 #[test]
 fn the_end_of_the_tab_bar_takes_the_rest_of_the_bar() -> Result<(), String> {
     let dir = scratch();
@@ -503,9 +503,11 @@ fn the_end_of_the_tab_bar_takes_the_rest_of_the_bar() -> Result<(), String> {
     let last = page_bounds(&app, "tab-1").ok_or("no last tab")?;
     let end = page_bounds(&app, "bar-filler").ok_or("no bar end")?;
     let right = |b: nsh_engine::Bounds<Points>| b.origin.x.0 + b.size.width.0;
-    assert!((end.origin.x.0 - right(last)).abs() <= 0.5, "the bar end {end:?} starts at the last tab {last:?}");
+    // The tab's view sits inside its 1pt side lines.
+    let gap = end.origin.x.0 - right(last);
+    assert!((0.0..=1.5).contains(&gap), "the bar end {end:?} starts at the last tab {last:?}");
     assert!((right(end) - right(bar)).abs() <= 0.5, "the bar end {end:?} reaches the end of the pane {bar:?}");
-    assert!((end.size.height.0 - last.size.height.0).abs() <= 0.5, "the bar end {end:?} is as tall as a tab {last:?}");
+    assert_eq!(end.size.height.0, 36.0, "the bar end {end:?} is as tall as the bar");
     Ok(())
 }
 
