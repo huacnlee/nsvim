@@ -107,14 +107,14 @@ jobs:
       - name: Install the NSH CLI
         if: runner.os != 'Windows'
         run: |
-          curl -fsSL https://nsh.dev/install.sh | NSH_VERSION=v0.7.0 sh
+          curl -fsSL https://nsh.dev/install.sh | NSH_VERSION=nightly sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Install the NSH CLI on Windows
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $env:NSH_VERSION = 'v0.7.0'
+          $env:NSH_VERSION = 'nightly'
           irm https://nsh.dev/install.ps1 | iex
           Join-Path $env:LOCALAPPDATA 'nsh\bin' | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
 
@@ -244,7 +244,7 @@ jobs:
         env:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          curl -fsSL https://nsh.dev/install.sh | NSH_VERSION=v0.7.0 sh
+          curl -fsSL https://nsh.dev/install.sh | NSH_VERSION=nightly sh
           export PATH="$HOME/.local/bin:$PATH"
           version="${RELEASE_TAG#v}"
           test "$(ls dist/NsVim-"$version"-*.* | wc -l)" -eq 5
