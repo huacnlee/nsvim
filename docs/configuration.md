@@ -25,6 +25,8 @@ ligatures = true         # join -> != => into single glyphs
 font = "editor"          # the tree, tabs and status line: "editor" or "system"
 size = 12.5              # points. Zoom changes it by the same ratio as font.size
 tree_width = 260.0       # points
+tree_icons = true        # an icon before each folder and file in the tree. Not in a terminal
+tab_icons = true         # a file type icon on each tab. Not in a terminal
 
 [window]
 opacity = 100            # 70 to 100. Below 100 lets a compositor's blur show. Next launch

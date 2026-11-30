@@ -179,6 +179,37 @@ fn the_session_reopens_its_files_where_the_cursor_was() -> Result<(), String> {
     Ok(())
 }
 
+/// Issue #79. `nvim .` in a terminal hands the window to a process of its own, and an update's
+/// Install and Relaunch starts that process again with the same arguments. On macOS the
+/// restart goes through Launch Services, which starts the app in `/`: the project and its
+/// files must still open.
+#[test]
+fn a_restart_after_an_update_reopens_the_project_and_its_files() -> Result<(), String> {
+    isolate();
+    let dir = scratch();
+    let project = dir.path().join("proj");
+    std::fs::create_dir_all(&project).unwrap();
+    let a = write(&project, "a.txt", "alpha\n");
+    let b = write(&project, "b.txt", "one\ntwo\nthree\n");
+    // `nvim .` in the project: the arguments the window process keeps.
+    let kept = nsvim_native::args::handed_on(&project, &[".".into()]);
+    let kept: Vec<String> = kept.iter().map(|a| a.to_string_lossy().into_owned()).collect();
+    let mut app = common::start_files(&[&a, &b], None);
+    app.wait_for("text:/three/")?;
+    ex(&mut app, "qa");
+    wait_quit(&mut app)?;
+    drop(app);
+    // The restart: the same arguments, in `/`.
+    let (root, files) = nsvim_native::args::targets_in(Path::new("/"), &kept);
+    assert_eq!(root.as_deref(), Some(project.as_path()), "the restart opens the project, not /");
+    let files = files.into_iter().map(|(p, _)| p).collect();
+    let mut again = start_with(Launch { project: root, config: Some(CONFIG.into()), files, first_launch: false });
+    again.wait_for("text:/three/")?;
+    ex(&mut again, "bn");
+    again.wait_for("text:/alpha/")?;
+    Ok(())
+}
+
 /// The app on `file`, reading `config` again when it changes.
 fn start_watching(file: &Path, config: &Path) -> Headless {
     isolate();

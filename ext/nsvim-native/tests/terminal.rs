@@ -49,6 +49,22 @@ fn icons_are_text_in_a_terminal() -> Result<(), String> {
 }
 
 #[test]
+fn a_terminal_shows_no_file_type_icons() -> Result<(), String> {
+    terminal();
+    let dir = scratch();
+    let f = write(dir.path(), "main.rs", "fn main() {}\n");
+    write(dir.path(), "src/lib.rs", "pub fn x() {}\n");
+    let mut app = start(&f);
+    app.wait_for("role:treeitem[src] >> id:tree-closed")?;
+    app.wait_for("role:treeitem[main.rs]")?;
+    app.wait_for("id:tab-0")?;
+    for id in ["tree-folder", "tree-folder-open", "tree-file", "tab-icon-0"] {
+        assert!(!app.screen().matches(&format!("id:{id}"))?, "a terminal shows {id}");
+    }
+    Ok(())
+}
+
+#[test]
 fn edit_and_write_in_a_terminal() -> Result<(), String> {
     terminal();
     let dir = scratch();

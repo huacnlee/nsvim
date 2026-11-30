@@ -27,6 +27,9 @@ pub struct TreeFrame {
     /// The size of the interface text, in points. It follows config.toml, not the system
     /// text size.
     pub size: f32,
+    /// Folders and files show an icon (`ui.tree_icons`). Always off in a terminal, which draws
+    /// icons as chars: a folder would show its chevron twice.
+    pub icons: bool,
 }
 
 /// One row of the tree on screen.
@@ -50,6 +53,8 @@ pub struct TreeItem {
     pub git: Option<String>,
     /// The folder has changes inside.
     pub changes: bool,
+    /// The file's language (`editor::syntax::language_name`), for its icon. Empty for a folder.
+    pub lang: String,
 }
 
 /// The rows on screen.
@@ -84,6 +89,7 @@ pub fn rows_of(app: &App) -> TreeRows {
                 picked: app.tree.focus && app.tree.sel.as_deref() == Some(r.path.as_str()),
                 git: git.filter(|c| *c != DIR_MARK).map(String::from),
                 changes: git == Some(DIR_MARK),
+                lang: if r.dir { String::new() } else { editor::syntax::language_name(Some(std::path::Path::new(&r.path))).into() },
             }
         })
         .collect();
@@ -95,6 +101,7 @@ fn frame_of(app: &App) -> TreeFrame {
         width: app.tree.width,
         font: if app.cfg.ui.font == "system" { "system-ui".into() } else { app.font_family.into() },
         size: app.cfg.ui.size,
+        icons: app.cfg.ui.tree_icons && !crate::terminal(),
     }
 }
 
