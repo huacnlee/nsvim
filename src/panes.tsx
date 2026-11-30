@@ -220,7 +220,7 @@ export function Panes(props: { font: () => Font; lead: () => number }) {
           // The line under the bar is drawn by each part of the bar, not by the bar, so the
           // displayed tab can leave it out and join the text below it.
           renderToolbar={(t: DockTab) => (
-            <View class="flex-1 flex-row justify-end h-9 border-b border-border">
+            <View testID="bar-filler" class="flex-1 flex-row justify-end h-9 border-b border-border">
               <If when={topRight(layout().center)?.panels.includes(t.panel)}>
                 <BarEnd />
               </If>
@@ -228,7 +228,7 @@ export function Panes(props: { font: () => Font; lead: () => number }) {
           )}
           renderTabBarPrefix={(t: DockTab) => (
             <If when={topLeft(layout().center)?.panels.includes(t.panel)}>
-              <View class="shrink-0 h-9 border-b border-border" style={{ width: props.lead() }} />
+              <View testID="bar-prefix" class="shrink-0 h-9 border-b border-border" style={{ width: props.lead() }} />
             </If>
           )}
           renderDragPreview={(t: DockTab) => (

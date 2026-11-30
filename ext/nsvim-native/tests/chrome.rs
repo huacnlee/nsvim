@@ -490,6 +490,25 @@ fn the_close_button_takes_only_its_square() -> Result<(), String> {
     Ok(())
 }
 
+/// The line under the tab bar runs on past the last tab: the bar's end, after its tabs, is as
+/// tall as a tab and reaches from the last tab to the end of the bar.
+#[test]
+fn the_end_of_the_tab_bar_takes_the_rest_of_the_bar() -> Result<(), String> {
+    let dir = scratch();
+    let a = write(dir.path(), "a.txt", "alpha\n");
+    let b = write(dir.path(), "b.txt", "beta\n");
+    let mut app = start_files(&[&a, &b], None);
+    app.wait_for("text:/beta/")?;
+    let bar = page_bounds(&app, "text-area").ok_or("no pane")?;
+    let last = page_bounds(&app, "tab-1").ok_or("no last tab")?;
+    let end = page_bounds(&app, "bar-filler").ok_or("no bar end")?;
+    let right = |b: nsh_engine::Bounds<Points>| b.origin.x.0 + b.size.width.0;
+    assert!((end.origin.x.0 - right(last)).abs() <= 0.5, "the bar end {end:?} starts at the last tab {last:?}");
+    assert!((right(end) - right(bar)).abs() <= 0.5, "the bar end {end:?} reaches the end of the pane {bar:?}");
+    assert!((end.size.height.0 - last.size.height.0).abs() <= 0.5, "the bar end {end:?} is as tall as a tab {last:?}");
+    Ok(())
+}
+
 /// The bounds of the view with test ID `id`, in the root's points, scroll offsets applied.
 fn page_bounds(app: &Headless, id: &str) -> Option<nsh_engine::Bounds<Points>> {
     app.screen().layout_nodes().into_iter().find(|n| n.test_id.as_deref() == Some(id)).map(|n| n.bounds)
