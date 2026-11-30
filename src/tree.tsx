@@ -8,9 +8,10 @@
 
 import { signal, Text, View, type ContextMenuEvent, type Signal } from "nsh";
 import { FileTree, Icon, Shell, type TreeFrame, type TreeItem } from "nsvim-native";
+import { fileIcon } from "./icons";
 
 /** The frame before Rust gives the first one. */
-const NO_FRAME: TreeFrame = { width: 260, font: "system-ui", size: 12.5 };
+const NO_FRAME: TreeFrame = { width: 260, font: "system-ui", size: 12.5, icons: true };
 
 /** The frame of the tree, as a signal that follows Rust. */
 function frameSignal(): Signal<TreeFrame> {
@@ -72,7 +73,8 @@ function same(a: TreeItem, b: TreeItem): boolean {
     a.active === b.active &&
     a.picked === b.picked &&
     a.git === b.git &&
-    a.changes === b.changes
+    a.changes === b.changes &&
+    a.lang === b.lang
   );
 }
 
@@ -110,6 +112,16 @@ function Row(props: { item: () => TreeItem; frame: Signal<TreeFrame> }) {
           </If>
         </If>
       </View>
+      {/* While tree icons are on, a folder shows a folder icon, a file the icon of its type. */}
+      <If when={props.frame().icons}>
+        <View class={`shrink-0 ${r().dir ? "text-primary" : fileIcon(r().lang).class}`} style={{ width: size() + 6 }}>
+          <If when={r().dir} else={<Icon name={fileIcon(r().lang).name} size={size()} testID="tree-file" />}>
+            <If when={r().open} else={<Icon name="folder" size={size()} testID="tree-folder" />}>
+              <Icon name="folderOpen" size={size()} testID="tree-folder-open" />
+            </If>
+          </If>
+        </View>
+      </If>
       <Text class={`shrink truncate ${nameClass(r())}`} style={font(props.frame)} allowFontScaling={false}>
         {r().name}
       </Text>

@@ -613,3 +613,16 @@ fn hover_changes_the_other_sections_and_not_the_active_one() -> Result<(), Strin
     })?;
     Ok(())
 }
+
+#[test]
+fn the_icon_toggles_write_config_toml() -> Result<(), String> {
+    let (mut app, _dir) = settings_on("hello\n", None)?;
+    app.press("id:section:font")?;
+    app.wait_for("id:row:ui.tree_icons")?;
+    app.press("label:ui.tree_icons")?;
+    written(&mut app, "tree icons off", |t| get(t, "ui", "tree_icons").and_then(toml::Value::as_bool) == Some(false))?;
+    app.press("label:ui.tab_icons")?;
+    let t = written(&mut app, "tab icons off", |t| get(t, "ui", "tab_icons").and_then(toml::Value::as_bool) == Some(false))?;
+    assert_eq!(get(&t, "ui", "tree_icons").and_then(toml::Value::as_bool), Some(false));
+    Ok(())
+}

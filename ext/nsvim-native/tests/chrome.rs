@@ -227,6 +227,25 @@ fn an_unknown_command_shows_an_error() -> Result<(), String> {
 }
 
 #[test]
+fn tabs_show_a_file_type_icon_until_the_config_turns_it_off() -> Result<(), String> {
+    let dir = scratch();
+    let a = write(dir.path(), "main.rs", "fn main() {}\n");
+    write(dir.path(), "src/lib.rs", "pub fn x() {}\n");
+    let mut app = start_files(&[&a], None);
+    app.wait_for("text:/fn main/")?;
+    app.wait_for("role:tab[main.rs] >> id:tab-icon-0")?;
+    app.wait_for("role:treeitem[src] >> id:tree-folder")?;
+    drop(app);
+    let config = format!("{}[ui]\ntab_icons = false\ntree_icons = false\n", common::CONFIG);
+    let mut app = start_files(&[&a], Some(&config));
+    app.wait_for("role:treeitem[src]")?;
+    assert!(!has(&app, "id:tab-icon-0"), "the config turns tab icons off");
+    assert!(!has(&app, "id:tree-folder"), "the config turns tree icons off");
+    assert!(!has(&app, "id:tree-file"), "the config turns file icons in the tree off");
+    Ok(())
+}
+
+#[test]
 fn the_tree_opens_and_closes_a_folder() -> Result<(), String> {
     let dir = scratch();
     let a = write(dir.path(), "a.txt", "alpha\n");
@@ -235,11 +254,17 @@ fn the_tree_opens_and_closes_a_folder() -> Result<(), String> {
     app.wait_for("role:treeitem[src]")?;
     assert!(has(&app, "role:treeitem[src] >> id:tree-closed"), "a closed folder shows a right chevron");
     assert!(!has(&app, "role:treeitem[a.txt] >> id:tree-closed"), "a file shows no chevron");
+    assert!(has(&app, "role:treeitem[src] >> id:tree-folder"), "a closed folder shows a folder icon");
+    assert!(!has(&app, "role:treeitem[a.txt] >> id:tree-folder"), "a file shows no folder icon");
+    assert!(has(&app, "role:treeitem[a.txt] >> id:tree-file"), "a file shows a file icon");
+    assert!(!has(&app, "role:treeitem[src] >> id:tree-file"), "a folder shows no file icon");
     assert!(!has(&app, "role:treeitem[lib.rs]"));
     app.press("role:treeitem[src]")?;
     app.wait_for("role:treeitem[lib.rs]")?;
     assert!(has(&app, "role:treeitem[src] >> id:tree-open"), "an open folder shows a down chevron");
     assert!(!has(&app, "role:treeitem[src] >> id:tree-closed"));
+    assert!(has(&app, "role:treeitem[src] >> id:tree-folder-open"), "an open folder shows an open folder icon");
+    assert!(!has(&app, "role:treeitem[src] >> id:tree-folder"));
     assert!(app.screen().accessibility_state("role:treeitem[src]")?.expanded == Some(true));
     app.press("role:treeitem[src]")?;
     app.wait_for_gone("role:treeitem[lib.rs]", WAIT)?;
