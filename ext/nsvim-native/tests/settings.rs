@@ -435,8 +435,11 @@ fn settings_covers_the_window_and_adds_no_tab() -> Result<(), String> {
     app.wait_for("text:Settings")?;
     assert!(!app.screen().matches("role:tab[settings]")?, "Settings is not a tab");
     assert!(app.screen().matches("role:tab[a.txt]")?, "the file keeps its tab under Settings");
-    // The close button closes it.
-    app.press("label:Close settings")?;
+    // The back button at the left of the header goes back to the text.
+    let back = app.screen().layout("id:settings-back")?.ok_or("no back button")?.bounds;
+    assert!(back.origin.x.0 < 200.0, "the back button is at the left, at x {}", back.origin.x.0);
+    assert!(!app.screen().matches("label:Close settings")?, "Settings has no close button");
+    app.press("label:Back")?;
     app.wait_for_gone("id:settings", Duration::from_secs(2))?;
     app.wait_for("NORMAL")?;
     Ok(())

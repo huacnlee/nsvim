@@ -1,15 +1,16 @@
-// Settings: a layer over the whole window. A header with the title and a close button is on
-// top. Under it are the sections on the left, the options of one section in the middle and, on
-// a wide window, a live preview and the config.toml lines on the right. A change applies at once
-// and goes to config.toml at once. Rust owns the state (`SettingsPage`) and the keys: Esc and
-// Ctrl+W (⌘W on macOS) close it. A press outside a control does nothing.
+// Settings: a layer over the whole window. A header with a back button and the title is on
+// top. The back button goes back to the editor. Under it are the sections on the left, the
+// options of one section in the middle and, on a wide window, a live preview and the
+// config.toml lines on the right. A change applies at once and goes to config.toml at once.
+// Rust owns the state (`SettingsPage`) and the keys: Esc and Ctrl+W (⌘W on macOS) close it.
+// A press outside a control does nothing.
 
 import { signal, Text, View, Scroll } from "nsh";
 import { Button } from "nsh/base";
 import { Icon, type SettingsItem, type SettingsState, SettingsPage, Shell } from "nsvim-native";
 import { act, Check, Chips, Choice, ChoiceGroup, FontSelect, Stepper } from "../controls";
 import { Preview } from "./Preview";
-import { Controls, controlsLeft, DRAG } from "../title-bar";
+import { Controls, DRAG } from "../title-bar";
 
 /** Wider than this, the page shows the preview. */
 const PREVIEW_FROM = 1100;
@@ -47,16 +48,24 @@ export function Settings() {
   );
 }
 
-/** The title, a failed write of config.toml, and the close button. It is the window's title bar:
+/** The back button, the title and a failed write of config.toml. It is the window's title bar:
  * Settings covers the buffer line. */
 function Header(props: { state: () => SettingsState }) {
   return (
     <View
-      class="flex-row h-9 shrink-0 pr-2 gap-4 items-center border-b border-border"
-      style={{ paddingLeft: controlsLeft() > 0 ? 0 : 24 }}
+      class="flex-row h-9 shrink-0 pl-2 pr-2 gap-3 items-center border-b border-border"
       desktop={DRAG}
     >
       <Controls side="left" />
+      <Button
+        accessibilityLabel="Back"
+        testID="settings-back"
+        onPress={act(() => SettingsPage.close())}
+        class="flex-row h-7 pl-1 pr-2 gap-1 items-center rounded-(--radius) hover:bg-surface-raised active:bg-muted"
+      >
+        <Icon name="chevronLeft" size={16} class="text-muted-foreground" />
+        <Text class="text-sm text-muted-foreground">Back</Text>
+      </Button>
       <Text class="text-base font-medium text-foreground" role="header">
         Settings
       </Text>
@@ -67,14 +76,6 @@ function Header(props: { state: () => SettingsState }) {
           </Text>
         </If>
       </View>
-      <Button
-        accessibilityLabel="Close settings"
-        testID="settings-close"
-        onPress={act(() => SettingsPage.close())}
-        class="size-7 items-center justify-center rounded-(--radius) hover:bg-surface-raised active:bg-muted"
-      >
-        <Icon name="x" size={16} class="text-muted-foreground" />
-      </Button>
       <Controls side="right" />
     </View>
   );
