@@ -98,7 +98,7 @@ function Tab(props: { tab: () => TabState | undefined; index: () => number; font
             node = n;
             if (tab().on) n?.reveal({ horizontal: "nearest", animated: false });
           }}
-          class="flex-row h-9 items-center pl-3 pr-1.5"
+          class="flex-row h-full items-center pl-3 pr-1.5"
           accessibilityLabel={tab().name}
           testID={`tab-${props.index()}`}
           // A press shows the file and gives it the keys, also in a pane that already displays it.
@@ -108,10 +108,6 @@ function Tab(props: { tab: () => TabState | undefined; index: () => number; font
           }}
           onContextMenu={(e: ContextMenuEvent) => then(() => Tabs.openMenu(props.index(), e.pagePosition.x, e.pagePosition.y))}
         >
-          {/* The tab of the file with the keys has a line in the accent colour at its top. */}
-          <If when={tab().on}>
-            <View class="absolute top-0 left-0 right-0 h-[2px] bg-primary" testID={`tab-on-${props.index()}`} />
-          </If>
           <Label font={props.font} on={tab().on} text={tab().name} />
           {/* Only the mark's square takes the click, not the tab's full height. */}
           <View
@@ -219,14 +215,18 @@ export function Panes(props: { font: () => Font; lead: () => number }) {
           renderTab={(t: DockTab) => (
             <Tab tab={() => tabs()[indexOf(t.panel)]} index={() => indexOf(t.panel)} font={props.font} />
           )}
+          // The line under the bar is drawn by each part of the bar, not by the bar, so the
+          // displayed tab can leave it out and join the text below it.
           renderToolbar={(t: DockTab) => (
-            <If when={topRight(layout().center)?.panels.includes(t.panel)}>
-              <BarEnd />
-            </If>
+            <View class="flex-1 flex-row justify-end h-9 border-b border-border">
+              <If when={topRight(layout().center)?.panels.includes(t.panel)}>
+                <BarEnd />
+              </If>
+            </View>
           )}
           renderTabBarPrefix={(t: DockTab) => (
             <If when={topLeft(layout().center)?.panels.includes(t.panel)}>
-              <View class="shrink-0" style={{ width: props.lead() }} />
+              <View class="shrink-0 h-9 border-b border-border" style={{ width: props.lead() }} />
             </If>
           )}
           renderDragPreview={(t: DockTab) => (
@@ -235,11 +235,11 @@ export function Panes(props: { font: () => Font; lead: () => number }) {
             </View>
           )}
           groupClass="bg-background"
-          tabBarClass="flex-row h-9 bg-muted border-b border-border"
-          // The displayed tab of each pane takes the colour of the text below it, between two
-          // lines, so it joins its file. `aria-selected:` comes after `hover:`, so a pointer over
-          // it does not change it.
-          tabClass="h-9 cursor-pointer border-x border-transparent hover:bg-surface-raised/50 aria-selected:bg-background aria-selected:border-border"
+          tabBarClass="flex-row h-9 bg-muted"
+          // The displayed tab of each pane takes the colour of the text below it and has no line
+          // under it, so it joins its file. `aria-selected:` comes after `hover:`, so a pointer
+          // over it does not change it.
+          tabClass="h-9 cursor-pointer border-x border-b border-x-transparent border-b-border hover:bg-surface-raised/50 aria-selected:bg-background aria-selected:border-x-border aria-selected:border-b-background"
           contentClass="bg-background"
           dropIndicatorClass="bg-primary/15 border border-primary"
           handleClass="bg-border"
