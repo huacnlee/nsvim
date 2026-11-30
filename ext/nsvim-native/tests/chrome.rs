@@ -479,6 +479,14 @@ fn the_close_button_takes_only_its_square() -> Result<(), String> {
     app.press("id:tab-1")?;
     app.wait_for("text:/beta/")?;
     assert_eq!((width(&app, "id:tab-0"), width(&app, "id:tab-1")), (w0, w1), "tab widths stay the same");
+    // The close button, and the name in the same row, sit in the middle of the tab bar's 36pt
+    // height, in a displayed tab and in a tab that is not displayed.
+    let middle = bounds(&app, "id:tab-0").origin.y.0 + 18.0;
+    for i in 0..2 {
+        let close = bounds(&app, &format!("id:tab-close-{i}"));
+        let at = close.origin.y.0 + close.size.height.0 / 2.0;
+        assert!((at - middle).abs() <= 1.0, "close {i} at {at}, the bar's middle at {middle}");
+    }
     Ok(())
 }
 
