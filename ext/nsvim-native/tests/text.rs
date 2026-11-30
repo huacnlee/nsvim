@@ -292,6 +292,46 @@ fn the_block_cursor_draws_its_char_level_with_the_row() -> Result<(), String> {
     Ok(())
 }
 
+/// The cursor's own opacity: 1 when it shows, 0 in the off half of a blink.
+fn caret_opacity(app: &Headless) -> f32 {
+    app.screen().view_style("id:caret").unwrap().expect("the cursor is on screen").opacity
+}
+
+#[test]
+fn the_cursor_blinks_and_stays_on_after_a_key() -> Result<(), String> {
+    let dir = scratch();
+    let file = write(dir.path(), "a.txt", "Wxyz\n");
+    let mut app = start(&file);
+    app.wait_for("id:caret >> text:W")?;
+    assert_eq!(caret_opacity(&app), 1.0, "the cursor shows at once");
+    let start = std::time::Instant::now();
+    while caret_opacity(&app) > 0.0 {
+        assert!(start.elapsed() < Duration::from_secs(3), "the cursor never blinked off");
+        app.wait(Duration::from_millis(20))?;
+    }
+    // A move shows the cursor at once, and it stays on for the blink's pause.
+    typ(&mut app, &["l"]);
+    app.wait_for("id:caret >> text:x")?;
+    assert_eq!(caret_opacity(&app), 1.0, "a key shows the cursor");
+    app.wait(Duration::from_millis(250))?;
+    assert_eq!(caret_opacity(&app), 1.0, "the cursor stays on just after a key");
+    Ok(())
+}
+
+#[test]
+fn the_cursor_does_not_blink_when_the_config_turns_it_off() -> Result<(), String> {
+    let dir = scratch();
+    let file = write(dir.path(), "a.txt", "Wxyz\n");
+    let config = format!("{CONFIG}[editor]\ncursor_blink = false\n");
+    let mut app = start_files(&[&file], Some(&config));
+    app.wait_for("id:caret >> text:W")?;
+    for _ in 0..12 {
+        app.wait(Duration::from_millis(100))?;
+        assert_eq!(caret_opacity(&app), 1.0, "the cursor stays on");
+    }
+    Ok(())
+}
+
 /// The selection follows the pointer while the button is still down, not only after the release.
 #[test]
 fn a_mouse_drag_shows_the_selection_before_the_release() -> Result<(), String> {

@@ -32,6 +32,7 @@ opacity = 100            # 70 to 100. Below 100 lets a compositor's blur show. N
 [editor]
 numbers = "hybrid"       # hybrid, relative, absolute or off
 cursor = "block"         # block, bar or underline. Insert mode always draws a bar
+cursor_blink = true      # blinks in a focused window. Stays on for a moment after each key
 cursorline = true
 ruler = 100              # a guide at this column. 0 for none
 whitespace = false       # leading spaces as dots

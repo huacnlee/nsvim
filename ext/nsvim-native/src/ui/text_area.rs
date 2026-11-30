@@ -16,6 +16,9 @@ use crate::ui::{popups, review_view};
 
 /// Lines one notch of a mouse wheel scrolls.
 const WHEEL_LINES: f32 = 3.0;
+/// How long the cursor stays on, and then off, as it blinks. It also stays on this long after
+/// each move or edit before it starts to blink.
+const BLINK: std::time::Duration = std::time::Duration::from_millis(500);
 /// The space between the end of the code and the line blame, eight cells.
 const BLAME_GAP: &str = "        ";
 
@@ -449,6 +452,7 @@ fn caret(s: Session, gutter: Memo<usize>) -> impl IntoElement {
         let c = at.get();
         if c.shape == Shape::Block { c.ch.to_string() } else { String::new() }
     };
+    let lit = blink(s, at);
     let font = s.font;
     view()
         .absolute()
@@ -460,11 +464,36 @@ fn caret(s: Session, gutter: Memo<usize>) -> impl IntoElement {
         .items_center()
         .pointer_events(PointerEvents::None)
         .bg(fill)
+        .opacity(move || if lit.get() { 1.0 } else { 0.0 })
         .test_id("caret")
         .child(dynamic(move || {
             let f = font.get();
             code_text(&f, move || SharedString::from(under())).text_color(ink).into_element()
         }))
+}
+
+/// Whether the cursor at `at` shows now. It blinks while the editor has the keys in the focused
+/// window (`editor.cursor_blink`). Each move or edit shows it at once and starts the wait again,
+/// so it stays on while the user types. Elsewhere it stays on. A terminal blinks its own cursor.
+fn blink(s: Session, at: Memo<Caret>) -> Signal<bool> {
+    let lit = signal(true);
+    let wanted = s.view(|a| a.cfg.editor.cursor_blink && a.key_focus);
+    let win = nsh_core::element::desktop::current_window();
+    effect(move || {
+        at.get();
+        lit.set(true);
+        let focused = win.state().is_none_or(|w| w.focused);
+        if wanted.get() && focused && !crate::terminal() {
+            // The effect's next run or its end cancels this task.
+            spawn(async move {
+                loop {
+                    timer(BLINK).await;
+                    lit.update(|on| *on = !*on);
+                }
+            });
+        }
+    });
+    lit
 }
 
 /// What the area shows with no file open: the keys to open one.

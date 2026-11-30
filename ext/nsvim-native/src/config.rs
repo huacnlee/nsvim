@@ -73,6 +73,8 @@ pub struct EditorCfg {
     pub numbers: String,
     /// `block`, `bar` or `underline`. Insert mode always draws a bar.
     pub cursor: String,
+    /// The cursor blinks while the editor has the keys. It stays on for a moment after each key.
+    pub cursor_blink: bool,
     pub cursorline: bool,
     /// The ruler's column, 0 for none.
     pub ruler: u16,
@@ -164,6 +166,7 @@ impl Default for EditorCfg {
         EditorCfg {
             numbers: "hybrid".into(),
             cursor: "block".into(),
+            cursor_blink: true,
             cursorline: true,
             ruler: 100,
             whitespace: false,

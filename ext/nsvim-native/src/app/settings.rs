@@ -178,6 +178,7 @@ pub fn items(section: Section, cfg: &Config, omarchy: Option<&Omarchy>, system_d
                 &cfg.editor.cursor,
                 &[("block", "Block"), ("bar", "Bar"), ("underline", "Underline")],
             ));
+            out.push(tog("editor.cursor_blink", "Blink the cursor while the editor has the keys", cfg.editor.cursor_blink));
             out.push(tog("editor.cursorline", "Highlight the line the cursor is on", cfg.editor.cursorline));
             out.push(seg(
                 "editor.ruler",
@@ -263,6 +264,7 @@ pub fn step_by(cfg: &mut Config, key: &str, dir: f32) {
 pub fn toggle(cfg: &mut Config, key: &str) {
     match key {
         "font.ligatures" => cfg.font.ligatures ^= true,
+        "editor.cursor_blink" => cfg.editor.cursor_blink ^= true,
         "editor.cursorline" => cfg.editor.cursorline ^= true,
         "editor.whitespace" => cfg.editor.whitespace ^= true,
         "editor.wrap" => cfg.editor.wrap ^= true,
