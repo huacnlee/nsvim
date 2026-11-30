@@ -464,7 +464,7 @@ fn caret(s: Session, gutter: Memo<usize>) -> impl IntoElement {
         .items_center()
         .pointer_events(PointerEvents::None)
         .bg(fill)
-        .opacity(move || if lit.get() { 1.0 } else { 0.0 })
+        .opacity(move || if lit.get() { 1.0_f32 } else { 0.0 })
         .test_id("caret")
         .child(dynamic(move || {
             let f = font.get();
