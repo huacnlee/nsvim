@@ -98,7 +98,9 @@ function Tab(props: { tab: () => TabState | undefined; index: () => number; font
             node = n;
             if (tab().on) n?.reveal({ horizontal: "nearest", animated: false });
           }}
-          class="flex-row h-full items-center pl-3 pr-1.5"
+          // The tab is h-9 with a 1px line at its bottom. 34px, an even height, keeps the close
+          // square on whole points, so it is not cut by one point.
+          class="flex-row h-[34px] items-center pl-3 pr-1.5"
           accessibilityLabel={tab().name}
           testID={`tab-${props.index()}`}
           // A press shows the file and gives it the keys, also in a pane that already displays it.
@@ -238,7 +240,8 @@ export function Panes(props: { font: () => Font; lead: () => number }) {
           tabBarClass="flex-row h-9 bg-muted"
           // The displayed tab of each pane takes the colour of the text below it and has no line
           // under it, so it joins its file. `aria-selected:` comes after `hover:`, so a pointer
-          // over it does not change it.
+          // over it does not change it. Every tab has the side lines, transparent when not displayed,
+          // so a tab keeps its width when it becomes the displayed tab.
           tabClass="h-9 cursor-pointer border-x border-b border-x-transparent border-b-border hover:bg-surface-raised/50 aria-selected:bg-background aria-selected:border-x-border aria-selected:border-b-background"
           contentClass="bg-background"
           dropIndicatorClass="bg-primary/15 border border-primary"

@@ -473,6 +473,12 @@ fn the_close_button_takes_only_its_square() -> Result<(), String> {
     let at = Point::new(Points(close.origin.x.0 - tab.origin.x.0 + close.size.width.0 / 2.0), Points(1.0));
     app.press_at("id:tab-0", at)?;
     assert_eq!(app.screen().count("role:tab")?, 2, "a press above the close button does not close the tab");
+    // The tab keeps its width when it becomes the displayed tab or stops being it.
+    let width = |app: &Headless, sel: &str| bounds(app, sel).size.width.0;
+    let (w0, w1) = (width(&app, "id:tab-0"), width(&app, "id:tab-1"));
+    app.press("id:tab-1")?;
+    app.wait_for("text:/beta/")?;
+    assert_eq!((width(&app, "id:tab-0"), width(&app, "id:tab-1")), (w0, w1), "tab widths stay the same");
     Ok(())
 }
 
