@@ -66,14 +66,17 @@ pub fn use_macos() {
 /// Headless shows a window only on a desktop OS.
 pub fn engine(mut pending: nsvim_native::Pending) -> Headless {
     isolate_home();
-    // The key view takes the focus some frames after the window shows. A key pressed before
-    // that goes nowhere, so the app is ready only when the key view has the focus.
+    // The key view takes the focus some frames after the window shows, and where text is typed
+    // (the classic keymap) it hands the focus on to the hidden text input, whose shortcuts are
+    // set only once it has the focus. A key pressed before that goes nowhere: Ctrl F, typed
+    // while the input has the focus but not yet its shortcuts, opens nothing. So the app is
+    // ready only when the keyboard is where the keymap puts it (`App::keyboard_settled`).
     let focused = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
     let flag = focused.clone();
     let then = pending.on_session.take();
     pending.on_session = Some(Box::new(move |s: nsvim_native::Session| {
         nsh_core::prelude::spawn(async move {
-            while !s.read(|a| a.key_focus) {
+            while !s.read(|a| a.keyboard_settled()) {
                 nsh_core::prelude::timer(std::time::Duration::from_millis(10)).await;
             }
             flag.store(true, std::sync::atomic::Ordering::SeqCst);
@@ -103,6 +106,11 @@ pub fn engine(mut pending: nsvim_native::Pending) -> Headless {
     while !focused.load(std::sync::atomic::Ordering::SeqCst) {
         assert!(start.elapsed() < std::time::Duration::from_secs(10), "the key view never took the focus");
         ui.wait(std::time::Duration::from_millis(5)).unwrap();
+    }
+    // The shortcuts the focus set come in a batch after it: the keys are matched against the
+    // screen as Headless has it, so wait until it has every batch.
+    while !ui.settle() {
+        assert!(start.elapsed() < std::time::Duration::from_secs(20), "the app never settled after it took the focus");
     }
     ui
 }
@@ -197,13 +205,9 @@ pub fn flow_with(launch: nsvim_native::Launch) -> Flow {
         });
     });
     let ui = engine(nsvim_native::Pending { launch, config_file: None, on_session: Some(on_session) });
-    let mut f = Flow { ui, jobs: tx };
-    // Keys go nowhere until the view that takes them has the focus.
-    let start = Instant::now();
-    while !f.read(|a| a.key_focus) {
-        assert!(start.elapsed() < Duration::from_secs(10), "the key view never took the focus");
-        f.ui.wait(Duration::from_millis(20)).unwrap();
-    }
+    let f = Flow { ui, jobs: tx };
+    // `engine` waited until the keyboard settled; the probe sees the same.
+    assert!(f.read(|a| a.keyboard_settled()), "the keyboard moved after it settled");
     f
 }
 

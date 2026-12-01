@@ -230,6 +230,9 @@ pub struct App {
     pub exited: bool,
     /// The view that takes every key has the keyboard focus.
     pub key_focus: bool,
+    /// Of the two views that take the keys, the hidden text input has the focus, not the root
+    /// (`exports::workspace`). It has it while text is typed: [`App::types_text`].
+    pub text_focus: bool,
     /// The old folders to copy to the new names, once the workers start.
     pub migration: crate::migrate::Migration,
     /// A newer release an update check found; `:Update` installs it.
@@ -244,6 +247,20 @@ pub struct App {
 }
 
 impl App {
+    /// Whether keys type text, so the hidden text input takes the keyboard: the classic keymap,
+    /// or Insert mode.
+    pub fn types_text(&self) -> bool {
+        self.ed.keymap != Keymap::Vim || self.ed.mode == editor::editor::Mode::Insert
+    }
+
+    /// The keyboard is where the keymap and mode put it: the root has the focus, or the hidden
+    /// text input while text is typed. The keys go to the editor only then. Moving the focus
+    /// between the two takes a frame or more, and the input's shortcuts are set only once it has
+    /// the focus. In a terminal the root takes every key.
+    pub fn keyboard_settled(&self) -> bool {
+        self.key_focus && (crate::terminal() || self.text_focus == self.types_text())
+    }
+
     /// The first state, before the window's first frame. Reads config.toml and the session:
     /// small files, read once at startup.
     pub fn init() -> App {
@@ -356,6 +373,7 @@ impl App {
             asking_disk: Default::default(),
             exited: false,
             key_focus: false,
+            text_focus: false,
             migration: Default::default(),
             update: None,
             welcome: None,

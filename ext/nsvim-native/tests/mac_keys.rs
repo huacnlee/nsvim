@@ -18,7 +18,7 @@ fn insert_at_line_two(f: &mut common::Flow) {
             a.key(KeyInput::ch(c), tx);
         }
     });
-    f.settle("Insert mode takes the keyboard", |a| a.ed.mode == Mode::Insert && a.key_focus);
+    f.settle("Insert mode takes the keyboard", |a| a.ed.mode == Mode::Insert && a.keyboard_settled());
     f.ui.wait(std::time::Duration::from_millis(500)).unwrap();
 }
 

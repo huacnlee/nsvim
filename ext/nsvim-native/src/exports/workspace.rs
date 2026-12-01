@@ -160,14 +160,14 @@ pub fn Workspace(props: WorkspaceProps) -> impl IntoElement {
 /// method composes, whose keys (Backspace, Enter, the arrows) are its own. It sits at the
 /// cursor, one row tall, so the input method's candidates show by the cursor. Not in a terminal.
 fn text_sink(s: Session, keys: ElementRef, focused: Signal<bool>, root_at: Signal<(f32, f32)>) -> AnyElement {
-    use editor::editor::{KeyCode, KeyInput, Keymap, Mode};
+    use editor::editor::{KeyCode, KeyInput};
     use std::{cell::RefCell, rc::Rc};
 
     let sink = element_ref();
     if crate::terminal() {
         return view().into_element();
     }
-    let typing = s.view(|a| a.ed.keymap != Keymap::Vim || a.ed.mode == Mode::Insert);
+    let typing = s.view(|a| a.types_text());
     let editor = s.view(|a| a.key_focus);
     let composing = signal(false);
     let text = Rc::new(RefCell::new(crate::ime::SinkText::default()));
@@ -247,11 +247,17 @@ fn text_sink(s: Session, keys: ElementRef, focused: Signal<bool>, root_at: Signa
         })
         .on_focus(move || {
             focused.set(true);
-            s.update(|a, _| a.key_focus = true);
+            s.update(|a, _| {
+                a.key_focus = true;
+                a.text_focus = true;
+            });
         })
         .on_blur(move || {
             focused.set(false);
-            s.update(|a, _| a.key_focus = false);
+            s.update(|a, _| {
+                a.key_focus = false;
+                a.text_focus = false;
+            });
         })
         .into_element()
 }
