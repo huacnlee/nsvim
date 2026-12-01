@@ -128,6 +128,9 @@ pub struct Tree {
     /// Whether the next frame scrolls to bring `sel` on screen.
     pub follow: tree::Follow,
     pub width: f32,
+    /// The tree's height from its layout. `None` before the first layout: the rows then fit
+    /// the text area's height.
+    pub height: Option<f32>,
     /// Each folder's children, rebuilt when the project's files change.
     pub index: tree::TreeIndex,
     /// A delete that waits for `y`.
@@ -310,6 +313,7 @@ impl App {
                 wheel_rest: 0.0,
                 follow: tree::Follow::No,
                 width: cfg.ui.tree_width,
+                height: None,
                 index: tree::TreeIndex::default(),
                 confirm: None,
                 cut: None,

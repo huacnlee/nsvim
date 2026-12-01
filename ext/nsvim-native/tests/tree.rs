@@ -85,3 +85,21 @@ fn a_drag_on_the_edge_keeps_the_width_between_its_limits() {
     f.ui.wait(Duration::from_millis(200)).unwrap();
     assert_eq!(width(&f), (640.0, 640.0));
 }
+
+/// `:split` puts a pane below the other, and the pane with the keys is half as tall as the
+/// tree. The tree fits its rows to its own height, so no empty space shows at its bottom.
+#[test]
+fn a_split_below_leaves_the_tree_full_of_rows() {
+    let (_dir, mut f) = eighty();
+    let tree_h = f.ui.screen().layout("id:tree").unwrap().unwrap().bounds.size.height.0;
+    let fit = ((tree_h - 4.0) / 22.0).floor() as usize;
+    assert!(fit > 8 && fit < 79, "the window fits part of the 80 rows: {fit}");
+    f.settle("the rows fit the tree", move |a| a.tree_visible() == fit);
+    f.ui.press("role:treeitem[file01.txt]").unwrap();
+    f.settle("file01 opens", |a| a.ed.buf().text() == "text 1\n");
+    f.keys(":split\n");
+    f.settle("a pane below, half as tall as the tree", move |a| a.m.text[3] < tree_h / 2.0 + 40.0);
+    assert_eq!(f.read(|a| a.tree_visible()), fit, "the rows fit the tree, not the short pane");
+    let last = format!("role:treeitem[file{:02}.txt]", fit - 1);
+    f.ui.wait_for(&last).unwrap();
+}
