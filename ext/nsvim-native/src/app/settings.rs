@@ -163,8 +163,6 @@ pub fn items(section: Section, cfg: &Config, omarchy: Option<&Omarchy>, system_d
                 &[("editor", "Same as editor"), ("system", "System sans")],
             ));
             out.push(step("ui.size", "Interface text size", format!("{} pt", fmt_num(cfg.ui.size))));
-            out.push(tog("ui.tree_icons", "Folder and file type icons in the file tree", cfg.ui.tree_icons));
-            out.push(tog("ui.tab_icons", "File type icons on the tabs", cfg.ui.tab_icons));
         }
         Section::Editor => {
             out.push(Item::Head("Display"));
@@ -266,8 +264,6 @@ pub fn step_by(cfg: &mut Config, key: &str, dir: f32) {
 pub fn toggle(cfg: &mut Config, key: &str) {
     match key {
         "font.ligatures" => cfg.font.ligatures ^= true,
-        "ui.tree_icons" => cfg.ui.tree_icons ^= true,
-        "ui.tab_icons" => cfg.ui.tab_icons ^= true,
         "editor.cursor_blink" => cfg.editor.cursor_blink ^= true,
         "editor.cursorline" => cfg.editor.cursorline ^= true,
         "editor.whitespace" => cfg.editor.whitespace ^= true,

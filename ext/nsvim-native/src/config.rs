@@ -57,10 +57,6 @@ pub struct UiCfg {
     /// The file tree's width in points.
     #[serde(serialize_with = "two_places")]
     pub tree_width: f32,
-    /// The tree shows an icon before each folder and file.
-    pub tree_icons: bool,
-    /// Each tab shows an icon of its file type.
-    pub tab_icons: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -155,7 +151,7 @@ impl Default for FontCfg {
 
 impl Default for UiCfg {
     fn default() -> Self {
-        UiCfg { font: "editor".into(), size: 12.5, tree_width: 260.0, tree_icons: true, tab_icons: true }
+        UiCfg { font: "editor".into(), size: 12.5, tree_width: 260.0 }
     }
 }
 

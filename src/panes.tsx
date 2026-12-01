@@ -18,7 +18,6 @@ import { effect, platform, signal, Text, View, type ContextMenuEvent, type Mouse
 import { DockArea, type DockAreaLayout, type DockTab } from "nsh/base";
 import { Icon, Shell, Tabs, TextArea, type TabState } from "nsvim-native";
 import { BarEnd, EmptyBar } from "./buffer-line";
-import { fileIcon } from "./icons";
 import { DRAG } from "./title-bar";
 import { closeGroup, groups, neighbour, panelsOf, sameLayout, split, sync, topLeft, topRight } from "./dock-layout";
 
@@ -111,14 +110,6 @@ function Tab(props: { tab: () => TabState | undefined; index: () => number; font
           }}
           onContextMenu={(e: ContextMenuEvent) => then(() => Tabs.openMenu(props.index(), e.pagePosition.x, e.pagePosition.y))}
         >
-          {/* While tab icons are on, Rust gives the file's language. */}
-          <If when={tab().lang}>
-            {(lang) => (
-              <View class={`mr-1.5 ${fileIcon(lang()).class}`} testID={`tab-icon-${props.index()}`}>
-                <Icon name={fileIcon(lang()).name} size={props.font().size + 1} />
-              </View>
-            )}
-          </If>
           <Label font={props.font} on={tab().on} text={tab().name} />
           {/* Only the mark's square takes the click, not the tab's full height. */}
           <View
