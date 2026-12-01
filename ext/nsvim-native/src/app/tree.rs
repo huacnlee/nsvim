@@ -132,9 +132,11 @@ impl App {
         self.git.dirs.contains(&row.path).then_some(DIR_MARK)
     }
 
-    /// Rows that fit in the tree.
+    /// Rows that fit in the tree. The tree's own height counts, not the text area's: the
+    /// panes can split one over another, and the active pane is then shorter than the tree.
     pub fn tree_visible(&self) -> usize {
-        ((self.m.text[3] - 4.0) / ROW_H).floor().max(1.0) as usize
+        let height = self.tree.height.unwrap_or(self.m.text[3]);
+        ((height - 4.0) / ROW_H).floor().max(1.0) as usize
     }
 
     /// The first row on screen: the scroll position, moved to show the keyboard row when

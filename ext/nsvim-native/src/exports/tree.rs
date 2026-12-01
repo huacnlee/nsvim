@@ -140,6 +140,11 @@ impl FileTree {
         });
     }
 
+    /// Tells the tree its height from layout, so it gives as many rows as fit in it.
+    pub fn set_height(height: f32) {
+        crate::bridge::update(move |a, _| a.tree.height = Some(height));
+    }
+
     /// Sets the tree's width, between 160 and 640 points. `done` keeps it in the config. It
     /// does nothing when the mouse is off in the config.
     pub fn resize(width: f32, done: bool) {

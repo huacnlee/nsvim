@@ -167,6 +167,9 @@ export function Tree() {
       role="tree"
       accessibilityLabel="Files"
       testID="tree"
+      // Rust fits the rows to this height, not to the text area's: a pane split below
+      // another is shorter than the tree.
+      onLayout={(e) => FileTree.setHeight(e.bounds.size.height)}
       onWheel={(e) => FileTree.wheel(e.delta.y, e.deltaMode === "lines")}
     >
       <View class="pt-1">
