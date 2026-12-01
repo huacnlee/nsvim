@@ -498,6 +498,41 @@ fn the_close_button_takes_only_its_square() -> Result<(), String> {
     let at = Point::new(Points(close.origin.x.0 - tab.origin.x.0 + close.size.width.0 / 2.0), Points(1.0));
     app.press_at("id:tab-0", at)?;
     assert_eq!(app.screen().count("role:tab")?, 2, "a press above the close button does not close the tab");
+    // The tab keeps its width when it becomes the displayed tab or stops being it.
+    let width = |app: &Headless, sel: &str| bounds(app, sel).size.width.0;
+    let (w0, w1) = (width(&app, "id:tab-0"), width(&app, "id:tab-1"));
+    app.press("id:tab-1")?;
+    app.wait_for("text:/beta/")?;
+    assert_eq!((width(&app, "id:tab-0"), width(&app, "id:tab-1")), (w0, w1), "tab widths stay the same");
+    // The close button, and the name in the same row, sit in the middle of the tab bar's 36pt
+    // height, in a displayed tab and in a tab that is not displayed.
+    let middle = bounds(&app, "id:tab-0").origin.y.0 + 18.0;
+    for i in 0..2 {
+        let close = bounds(&app, &format!("id:tab-close-{i}"));
+        let at = close.origin.y.0 + close.size.height.0 / 2.0;
+        assert!((at - middle).abs() <= 1.0, "close {i} at {at}, the bar's middle at {middle}");
+    }
+    Ok(())
+}
+
+/// The line under the tab bar runs on past the last tab: the bar's end, after its tabs, is as
+/// tall as the bar and reaches from the last tab to the end of the bar.
+#[test]
+fn the_end_of_the_tab_bar_takes_the_rest_of_the_bar() -> Result<(), String> {
+    let dir = scratch();
+    let a = write(dir.path(), "a.txt", "alpha\n");
+    let b = write(dir.path(), "b.txt", "beta\n");
+    let mut app = start_files(&[&a, &b], None);
+    app.wait_for("text:/beta/")?;
+    let bar = page_bounds(&app, "text-area").ok_or("no pane")?;
+    let last = page_bounds(&app, "tab-1").ok_or("no last tab")?;
+    let end = page_bounds(&app, "bar-filler").ok_or("no bar end")?;
+    let right = |b: nsh_engine::Bounds<Points>| b.origin.x.0 + b.size.width.0;
+    // The tab's view sits inside its 1pt side lines.
+    let gap = end.origin.x.0 - right(last);
+    assert!((0.0..=1.5).contains(&gap), "the bar end {end:?} starts at the last tab {last:?}");
+    assert!((right(end) - right(bar)).abs() <= 0.5, "the bar end {end:?} reaches the end of the pane {bar:?}");
+    assert_eq!(end.size.height.0, 36.0, "the bar end {end:?} is as tall as the bar");
     Ok(())
 }
 

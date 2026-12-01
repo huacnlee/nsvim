@@ -23,8 +23,8 @@ path = "src/tui_main.rs"
 editor = { package = "editor-core", path = "../../crates/editor-core" }
 # NSH crates come from the NSH nightly commit (rev), the same build as the nightly CLI the workflows install
 # (NSH_VERSION=nightly). A `tag = "nightly"` source would not match the rev the CLI patches its hosts with.
-nsh-core = { git = "https://github.com/longbridge/nsh", rev = "6d53bda410ace32bd2fb6d4ca6791b31c4be0a62" }
-nsh-base = { git = "https://github.com/longbridge/nsh", rev = "6d53bda410ace32bd2fb6d4ca6791b31c4be0a62" }
+nsh-core = { git = "https://github.com/longbridge/nsh", rev = "be2f5998f35fef6863d741b9dc0c46f30786bef0" }
+nsh-base = { git = "https://github.com/longbridge/nsh", rev = "be2f5998f35fef6863d741b9dc0c46f30786bef0" }
 unicode-width = "0.2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -40,25 +40,25 @@ tokio = { version = "1", default-features = false, features = ["sync"] }
 ignore = "0.4"
 notify = "8"
 # `nsvim` in a terminal: the same bundle and UI sets, drawn in the terminal.
-nsh-tui-host = { git = "https://github.com/longbridge/nsh", rev = "6d53bda410ace32bd2fb6d4ca6791b31c4be0a62" }
-nsh-platform-tui = { git = "https://github.com/longbridge/nsh", rev = "6d53bda410ace32bd2fb6d4ca6791b31c4be0a62", default-features = false, features = ["js", "run-app", "svg"] }
+nsh-tui-host = { git = "https://github.com/longbridge/nsh", rev = "be2f5998f35fef6863d741b9dc0c46f30786bef0" }
+nsh-platform-tui = { git = "https://github.com/longbridge/nsh", rev = "be2f5998f35fef6863d741b9dc0c46f30786bef0", default-features = false, features = ["js", "run-app", "svg"] }
 
 # The program's runner: it runs App.tsx's bundle with the app's Rust components. `updater`:
 # the window updates itself from GitHub Releases (`nsh.json` `"updater"`, `app::update`).
 [target.'cfg(target_os = "linux")'.dependencies]
-nsh-platform-linux = { git = "https://github.com/longbridge/nsh", rev = "6d53bda410ace32bd2fb6d4ca6791b31c4be0a62", default-features = false, features = ["svg", "updater"] }
-nsh-linux-app = { git = "https://github.com/longbridge/nsh", rev = "6d53bda410ace32bd2fb6d4ca6791b31c4be0a62", default-features = false, features = ["js", "svg", "updater"] }
+nsh-platform-linux = { git = "https://github.com/longbridge/nsh", rev = "be2f5998f35fef6863d741b9dc0c46f30786bef0", default-features = false, features = ["svg", "updater"] }
+nsh-linux-app = { git = "https://github.com/longbridge/nsh", rev = "be2f5998f35fef6863d741b9dc0c46f30786bef0", default-features = false, features = ["js", "svg", "updater"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
-nsh-platform-macos = { git = "https://github.com/longbridge/nsh", rev = "6d53bda410ace32bd2fb6d4ca6791b31c4be0a62", default-features = false, features = ["svg", "updater"] }
-nsh-macos-app = { git = "https://github.com/longbridge/nsh", rev = "6d53bda410ace32bd2fb6d4ca6791b31c4be0a62", default-features = false, features = ["js", "svg", "updater"] }
+nsh-platform-macos = { git = "https://github.com/longbridge/nsh", rev = "be2f5998f35fef6863d741b9dc0c46f30786bef0", default-features = false, features = ["svg", "updater"] }
+nsh-macos-app = { git = "https://github.com/longbridge/nsh", rev = "be2f5998f35fef6863d741b9dc0c46f30786bef0", default-features = false, features = ["js", "svg", "updater"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
-nsh-platform-windows = { git = "https://github.com/longbridge/nsh", rev = "6d53bda410ace32bd2fb6d4ca6791b31c4be0a62", default-features = false, features = ["svg", "updater"] }
-nsh-windows-app = { git = "https://github.com/longbridge/nsh", rev = "6d53bda410ace32bd2fb6d4ca6791b31c4be0a62", default-features = false, features = ["js", "svg", "updater"] }
+nsh-platform-windows = { git = "https://github.com/longbridge/nsh", rev = "be2f5998f35fef6863d741b9dc0c46f30786bef0", default-features = false, features = ["svg", "updater"] }
+nsh-windows-app = { git = "https://github.com/longbridge/nsh", rev = "be2f5998f35fef6863d741b9dc0c46f30786bef0", default-features = false, features = ["js", "svg", "updater"] }
 
 [dev-dependencies]
-nsh-engine = { git = "https://github.com/longbridge/nsh", rev = "6d53bda410ace32bd2fb6d4ca6791b31c4be0a62", default-features = false }
+nsh-engine = { git = "https://github.com/longbridge/nsh", rev = "be2f5998f35fef6863d741b9dc0c46f30786bef0", default-features = false }
 # `bundle`: the tests build App.tsx and run it headless.
-nsh-testing = { git = "https://github.com/longbridge/nsh", rev = "6d53bda410ace32bd2fb6d4ca6791b31c4be0a62", default-features = false, features = ["bundle"] }
+nsh-testing = { git = "https://github.com/longbridge/nsh", rev = "be2f5998f35fef6863d741b9dc0c46f30786bef0", default-features = false, features = ["bundle"] }
 tempfile = "3"
