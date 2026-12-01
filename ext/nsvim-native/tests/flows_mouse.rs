@@ -131,7 +131,7 @@ fn a_click_on_a_tab_gives_the_keys_back_to_the_editor() {
     let other = f.read(|a| 1 - a.ed.active);
     f.ui.press(&format!("id:tab-{other}")).unwrap();
     f.settle("the other file shows", move |a| a.ed.active == other);
-    f.settle("the editor has the keys", |a| a.key_focus);
+    f.settle("the editor has the keys", |a| a.keyboard_settled());
     let before = f.text();
     f.keys("x");
     f.settle("the key edits the file", move |a| a.ed.buf().text() != before);
