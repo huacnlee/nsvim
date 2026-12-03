@@ -146,7 +146,7 @@ impl App {
 
     /// The shortcut of the menu item `id` in the active keymap, as `nsh/keymap` writes it.
     /// `mac` gives the key of macOS.
-    pub fn menu_key(&self, id: &str, mac: bool) -> Option<&'static str> {
+    pub fn menu_shortcut(&self, id: &str, mac: bool) -> Option<&'static str> {
         let &(_, apple, other, works) = KEYS.iter().find(|k| k.0 == command(id))?;
         let classic = self.ed.keymap == editor::editor::Keymap::Classic;
         let on = match works {
@@ -165,12 +165,12 @@ impl App {
         id != "none" && !(on_file && (!self.ed.has_doc() || self.on_settings))
     }
 
-    fn item(&self, id: &str, label: &str, mac: bool) -> Entry {
-        Entry::Item { id: id.to_string(), label: label.to_string(), key: self.menu_key(id, mac), enabled: self.menu_enabled(id) }
+    fn menu_item(&self, id: &str, label: &str, mac: bool) -> Entry {
+        Entry::Item { id: id.to_string(), label: label.to_string(), key: self.menu_shortcut(id, mac), enabled: self.menu_enabled(id) }
     }
 
-    fn check(&self, id: &str, label: &str, on: bool, mac: bool) -> Entry {
-        Entry::Check { id: id.to_string(), label: label.to_string(), key: self.menu_key(id, mac), on }
+    fn menu_check(&self, id: &str, label: &str, on: bool, mac: bool) -> Entry {
+        Entry::Check { id: id.to_string(), label: label.to_string(), key: self.menu_shortcut(id, mac), on }
     }
 
     /// The menus, with `recent` as the projects of File › Open Recent. `mac` gives the keys of
@@ -182,92 +182,92 @@ impl App {
             open_recent.push(plain("none".into(), "No recent projects".into(), false));
         }
         let mut file = vec![
-            self.item("cmd:new", "New File", mac),
+            self.menu_item("cmd:new", "New File", mac),
             Entry::Separator,
-            self.item("cmd:project", "Open Project…", mac),
-            self.item("folder", "Open Folder…", mac),
+            self.menu_item("cmd:project", "Open Project…", mac),
+            self.menu_item("folder", "Open Folder…", mac),
             Entry::Menu("Open Recent".into(), open_recent),
             Entry::Separator,
-            self.item("cmd:find", "Find File…", mac),
+            self.menu_item("cmd:find", "Find File…", mac),
             Entry::Separator,
-            self.item("cmd:save", "Save", mac),
-            self.item("cmd:save-all", "Save All", mac),
+            self.menu_item("cmd:save", "Save", mac),
+            self.menu_item("cmd:save-all", "Save All", mac),
             Entry::Separator,
-            self.item("cmd:close", "Close Tab", mac),
-            self.item("cmd:reopen", "Reopen Closed Tab", mac),
+            self.menu_item("cmd:close", "Close Tab", mac),
+            self.menu_item("cmd:reopen", "Reopen Closed Tab", mac),
         ];
         if mac {
             file.push(Entry::Hide("Close Window".into(), Some(self.close_window_key().into())));
         }
         let edit = vec![
-            self.item("undo", "Undo", mac),
-            self.item("redo", "Redo", mac),
+            self.menu_item("undo", "Undo", mac),
+            self.menu_item("redo", "Redo", mac),
             Entry::Separator,
-            self.item("edit:cut", "Cut", mac),
-            self.item("edit:copy", "Copy", mac),
-            self.item("edit:paste", "Paste", mac),
-            self.item("edit:all", "Select All", mac),
+            self.menu_item("edit:cut", "Cut", mac),
+            self.menu_item("edit:copy", "Copy", mac),
+            self.menu_item("edit:paste", "Paste", mac),
+            self.menu_item("edit:all", "Select All", mac),
             Entry::Separator,
-            self.item("edit:comment", "Toggle Comment", mac),
-            self.item("edit:line-up", "Move Line Up", mac),
-            self.item("edit:line-down", "Move Line Down", mac),
-            self.item("edit:delete-line", "Delete Line", mac),
-            self.item("edit:indent", "Indent", mac),
-            self.item("edit:outdent", "Outdent", mac),
+            self.menu_item("edit:comment", "Toggle Comment", mac),
+            self.menu_item("edit:line-up", "Move Line Up", mac),
+            self.menu_item("edit:line-down", "Move Line Down", mac),
+            self.menu_item("edit:delete-line", "Delete Line", mac),
+            self.menu_item("edit:indent", "Indent", mac),
+            self.menu_item("edit:outdent", "Outdent", mac),
             Entry::Separator,
-            self.item("cmd:format", "Format Document", mac),
-            self.item("cmd:format-selection", "Format Selection", mac),
+            self.menu_item("cmd:format", "Format Document", mac),
+            self.menu_item("cmd:format-selection", "Format Selection", mac),
             Entry::Separator,
-            self.item("cmd:find-in-file", "Find…", mac),
-            self.item("cmd:replace-in-file", "Replace…", mac),
-            self.item("cmd:grep", "Find in Project…", mac),
+            self.menu_item("cmd:find-in-file", "Find…", mac),
+            self.menu_item("cmd:replace-in-file", "Replace…", mac),
+            self.menu_item("cmd:grep", "Find in Project…", mac),
         ];
         let view = vec![
-            self.item("cmd:palette", "Command Palette…", mac),
-            self.check("cmd:tree", "File Tree", self.tree.show, mac),
-            self.check("cmd:wrap", "Soft Wrap", self.cfg.editor.wrap, mac),
-            self.check("cmd:git-blame", "Line Blame", self.blame, mac),
+            self.menu_item("cmd:palette", "Command Palette…", mac),
+            self.menu_check("cmd:tree", "File Tree", self.tree.show, mac),
+            self.menu_check("cmd:wrap", "Soft Wrap", self.cfg.editor.wrap, mac),
+            self.menu_check("cmd:git-blame", "Line Blame", self.blame, mac),
             Entry::Separator,
-            self.item("cmd:zoom-in", "Zoom In", mac),
-            self.item("cmd:zoom-out", "Zoom Out", mac),
-            self.item("cmd:zoom-reset", "Reset Zoom", mac),
+            self.menu_item("cmd:zoom-in", "Zoom In", mac),
+            self.menu_item("cmd:zoom-out", "Zoom Out", mac),
+            self.menu_item("cmd:zoom-reset", "Reset Zoom", mac),
             Entry::Separator,
-            self.item("cmd:next", "Next Tab", mac),
-            self.item("cmd:prev", "Previous Tab", mac),
+            self.menu_item("cmd:next", "Next Tab", mac),
+            self.menu_item("cmd:prev", "Previous Tab", mac),
             Entry::Separator,
-            self.item("cmd:split-right", "Split Right", mac),
-            self.item("cmd:split-down", "Split Down", mac),
-            self.item("cmd:pane-next", "Focus Next Pane", mac),
-            self.item("cmd:pane-prev", "Focus Previous Pane", mac),
-            self.item("cmd:pane-close", "Close Pane", mac),
+            self.menu_item("cmd:split-right", "Split Right", mac),
+            self.menu_item("cmd:split-down", "Split Down", mac),
+            self.menu_item("cmd:pane-next", "Focus Next Pane", mac),
+            self.menu_item("cmd:pane-prev", "Focus Previous Pane", mac),
+            self.menu_item("cmd:pane-close", "Close Pane", mac),
         ];
         let go = vec![
-            self.item("cmd:back", "Back", mac),
-            self.item("cmd:forward", "Forward", mac),
+            self.menu_item("cmd:back", "Back", mac),
+            self.menu_item("cmd:forward", "Forward", mac),
             Entry::Separator,
-            self.item("cmd:line", "Go to Line…", mac),
-            self.item("cmd:symbols", "Go to Symbol in File…", mac),
+            self.menu_item("cmd:line", "Go to Line…", mac),
+            self.menu_item("cmd:symbols", "Go to Symbol in File…", mac),
             Entry::Separator,
-            self.item("edit:definition", "Go to Definition", mac),
-            self.item("edit:references", "Find References…", mac),
-            self.item("edit:rename", "Rename Symbol…", mac),
-            self.item("edit:actions", "Code Actions…", mac),
+            self.menu_item("edit:definition", "Go to Definition", mac),
+            self.menu_item("edit:references", "Find References…", mac),
+            self.menu_item("edit:rename", "Rename Symbol…", mac),
+            self.menu_item("edit:actions", "Code Actions…", mac),
         ];
         let help = vec![
-            self.item("cmd:keys", "Keyboard Shortcuts…", mac),
+            self.menu_item("cmd:keys", "Keyboard Shortcuts…", mac),
             Entry::Separator,
-            self.item("cmd:website", "NsVim Website", mac),
-            self.item("cmd:report-issue", "Report an Issue…", mac),
+            self.menu_item("cmd:website", "NsVim Website", mac),
+            self.menu_item("cmd:report-issue", "Report an Issue…", mac),
         ];
         let mut app = Vec::new();
         if mac {
             app.extend([Entry::About, Entry::Separator]);
         }
         app.extend([
-            self.item("cmd:update", "Check for Updates…", mac),
+            self.menu_item("cmd:update", "Check for Updates…", mac),
             Entry::Separator,
-            self.item("cmd:settings", "Settings…", mac),
-            self.item("cmd:setup", "App Setup…", mac),
+            self.menu_item("cmd:settings", "Settings…", mac),
+            self.menu_item("cmd:setup", "App Setup…", mac),
             Entry::Separator,
         ]);
         if mac {
