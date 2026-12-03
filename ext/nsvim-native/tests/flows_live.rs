@@ -369,6 +369,9 @@ fn every_palette_command_does_what_it_says() {
     f.settle("rename leaves the command line closed", |a| a.ed.cmd.is_none());
     // A test cannot pick a folder in the system's dialog. `palette_tests` checks that it asks.
     t.push("folder");
+    // A test must not open the browser. `app_menu_tests` checks that they ask for the pages.
+    t.push("website");
+    t.push("report-issue");
     f.update(|a, t| a.run_command("save", t));
     f.settle("the edits are saved", |a| !a.ed.buf().is_dirty());
     f.keys("x");

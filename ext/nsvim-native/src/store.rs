@@ -234,6 +234,11 @@ impl Session {
             }
             #[cfg(target_arch = "wasm32")]
             Effect::Reveal(_) => {}
+            Effect::OpenUrl(url) => drop(open_url(url)),
+            #[cfg(not(target_arch = "wasm32"))]
+            Effect::HideApp => nsh_core::element::desktop::perform_menu_role(nsh_core::desktop::MenuRole::Hide),
+            #[cfg(target_arch = "wasm32")]
+            Effect::HideApp => {}
             Effect::OpenProject(root) => {
                 // The same as `nvim <folder>`: an editor already running for the project
                 // takes it, else a new one opens.
