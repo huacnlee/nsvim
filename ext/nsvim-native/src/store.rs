@@ -212,10 +212,10 @@ impl Session {
                 attrs.title = Some(title);
                 me.window().set(attrs);
             }
-            Effect::Copy(text) => drop(set_clipboard(text)),
+            Effect::Copy(text) => drop(crate::nsh_compat::write_clipboard_text(text)),
             Effect::ReadClipboard(then) => {
                 spawn(async move {
-                    let text = clipboard_string().await;
+                    let text = crate::nsh_compat::read_clipboard_text().await;
                     me.update(|a, tx| then(a, Clip(text), tx));
                 });
             }
