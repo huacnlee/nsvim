@@ -1319,7 +1319,7 @@ dependencies = [
 
 [[package]]
 name = "editor-core"
-version = "0.2.5"
+version = "0.2.6"
 dependencies = [
  "ropey",
  "serde",
@@ -1856,14 +1856,14 @@ dependencies = [
 
 [[package]]
 name = "getrandom"
-version = "0.4.3"
+version = "0.4.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "300e883d756b2e4ec94e02791f39b04b522276138852cfc41d9fb7e904106099"
+checksum = "5f75376cdd048a779756122d303fbc591883b726d51683b0d6f681990d188f3f"
 dependencies = [
  "cfg-if",
  "js-sys",
  "libc",
- "r-efi 6.0.0",
+ "r-efi 7.2.0",
  "rand_core 0.10.1",
  "wasm-bindgen",
 ]
@@ -2727,7 +2727,7 @@ version = "0.1.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1c00acbd29eabad4a2392fa0e921c874934dbbf4194312ad20f04a0ed67a3cb3"
 dependencies = [
- "getrandom 0.4.3",
+ "getrandom 0.4.4",
  "libc",
 ]
 
@@ -3194,8 +3194,7 @@ dependencies = [
 [[package]]
 name = "nsh-base"
 version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3b10a3d1c9d55fb34516d7d7d32d0c5b97f4c6822501d53a165f905c691a6631"
+source = "git+https://github.com/longbridge/nsh?rev=d01542d4366a9a10f672c7ad8dfc829d4cdbb511#d01542d4366a9a10f672c7ad8dfc829d4cdbb511"
 dependencies = [
  "chrono",
  "html5ever",
@@ -3220,8 +3219,7 @@ dependencies = [
 [[package]]
 name = "nsh-bundler"
 version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "75c28d980c614d1d2e7462c62ce63ea1643a88bbf68ccd5bc2220d6052d42530"
+source = "git+https://github.com/longbridge/nsh?rev=d01542d4366a9a10f672c7ad8dfc829d4cdbb511#d01542d4366a9a10f672c7ad8dfc829d4cdbb511"
 dependencies = [
  "anyhow",
  "dunce",
@@ -3232,12 +3230,18 @@ dependencies = [
  "nsh-i18n",
  "nsh-js",
  "oxc",
+ "oxc_resolver",
  "oxc_sourcemap",
  "resvg",
  "rolldown",
  "rolldown_common",
+ "rolldown_devtools",
+ "rolldown_devtools_action",
  "rolldown_error",
+ "rolldown_fs",
  "rolldown_sourcemap",
+ "rolldown_std_utils",
+ "rolldown_tracing",
  "serde_json",
  "string_wizard",
  "tokio",
@@ -3246,8 +3250,7 @@ dependencies = [
 [[package]]
 name = "nsh-core"
 version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1b66be38948f3ac337e4caef469810de9eb0b61e58baf2caaf1f4aa5b19ddd3b"
+source = "git+https://github.com/longbridge/nsh?rev=d01542d4366a9a10f672c7ad8dfc829d4cdbb511#d01542d4366a9a10f672c7ad8dfc829d4cdbb511"
 dependencies = [
  "cap-std",
  "crc32fast",
@@ -3274,7 +3277,6 @@ dependencies = [
  "sha2",
  "simplecss",
  "skrifa",
- "slab",
  "taffy",
  "tokio",
  "tokio-tungstenite",
@@ -3289,8 +3291,7 @@ dependencies = [
 [[package]]
 name = "nsh-dev"
 version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d1f46d4ed61925943b562ec64d630ec0359b667fa8d1ecaacd607c01cbb0cf45"
+source = "git+https://github.com/longbridge/nsh?rev=d01542d4366a9a10f672c7ad8dfc829d4cdbb511#d01542d4366a9a10f672c7ad8dfc829d4cdbb511"
 dependencies = [
  "base64 0.22.1",
  "dunce",
@@ -3303,8 +3304,7 @@ dependencies = [
 [[package]]
 name = "nsh-engine"
 version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1b836b8d08c986b5ca47093517d2e28268d94335acebe87b11f81fc830c73b94"
+source = "git+https://github.com/longbridge/nsh?rev=d01542d4366a9a10f672c7ad8dfc829d4cdbb511#d01542d4366a9a10f672c7ad8dfc829d4cdbb511"
 dependencies = [
  "crossbeam-channel",
  "env_filter",
@@ -3327,8 +3327,7 @@ dependencies = [
 [[package]]
 name = "nsh-i18n"
 version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "94bf07f9b2908f4e053721268a7c7b9693a3c3d59958568b08af894f7c799ab1"
+source = "git+https://github.com/longbridge/nsh?rev=d01542d4366a9a10f672c7ad8dfc829d4cdbb511#d01542d4366a9a10f672c7ad8dfc829d4cdbb511"
 dependencies = [
  "jiff-tzdb",
  "rust-i18n-support",
@@ -3338,11 +3337,10 @@ dependencies = [
 [[package]]
 name = "nsh-js"
 version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2a3b7b942440784cbbb92d20eaff9a501f3b184226a4607b4d42ce44823e742b"
+source = "git+https://github.com/longbridge/nsh?rev=d01542d4366a9a10f672c7ad8dfc829d4cdbb511#d01542d4366a9a10f672c7ad8dfc829d4cdbb511"
 dependencies = [
  "futures-util",
- "getrandom 0.4.3",
+ "getrandom 0.4.4",
  "libc",
  "log",
  "nsh-core",
@@ -3364,8 +3362,7 @@ dependencies = [
 [[package]]
 name = "nsh-linux-app"
 version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d07319c9b1fa33423e7e173aa9493d525e0bfe163418d3563a7a9ad10e3bb559"
+source = "git+https://github.com/longbridge/nsh?rev=d01542d4366a9a10f672c7ad8dfc829d4cdbb511#d01542d4366a9a10f672c7ad8dfc829d4cdbb511"
 dependencies = [
  "log",
  "nsh-base",
@@ -3378,8 +3375,7 @@ dependencies = [
 [[package]]
 name = "nsh-macos-app"
 version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "54b7147eb95aeeab19b0e529fb22ce8b37ab99df0b8088cf88531d369fb6a30a"
+source = "git+https://github.com/longbridge/nsh?rev=d01542d4366a9a10f672c7ad8dfc829d4cdbb511#d01542d4366a9a10f672c7ad8dfc829d4cdbb511"
 dependencies = [
  "log",
  "nsh-base",
@@ -3393,8 +3389,7 @@ dependencies = [
 [[package]]
 name = "nsh-macros"
 version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "68312f401ea066b383fcd86095106f219128a182419ea3123b6b74265b180f03"
+source = "git+https://github.com/longbridge/nsh?rev=d01542d4366a9a10f672c7ad8dfc829d4cdbb511#d01542d4366a9a10f672c7ad8dfc829d4cdbb511"
 dependencies = [
  "imagesize",
  "proc-macro2",
@@ -3407,8 +3402,7 @@ dependencies = [
 [[package]]
 name = "nsh-package"
 version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "af6e8562bec8a6151953f234f4cc289fa678ac503035b42c73c03c228a3bc01e"
+source = "git+https://github.com/longbridge/nsh?rev=d01542d4366a9a10f672c7ad8dfc829d4cdbb511#d01542d4366a9a10f672c7ad8dfc829d4cdbb511"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",
@@ -3422,8 +3416,7 @@ dependencies = [
 [[package]]
 name = "nsh-platform-apple"
 version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "83ce76b7900d0ed22324a4f4eb5c015fe624bc17548f12138d3be819fed7f7c7"
+source = "git+https://github.com/longbridge/nsh?rev=d01542d4366a9a10f672c7ad8dfc829d4cdbb511#d01542d4366a9a10f672c7ad8dfc829d4cdbb511"
 dependencies = [
  "block2",
  "cc",
@@ -3448,8 +3441,7 @@ dependencies = [
 [[package]]
 name = "nsh-platform-linux"
 version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d658a379dfa454bc599a261cc84dd3ee6f3df9f4c8c1efc5c79c55cff1899d45"
+source = "git+https://github.com/longbridge/nsh?rev=d01542d4366a9a10f672c7ad8dfc829d4cdbb511#d01542d4366a9a10f672c7ad8dfc829d4cdbb511"
 dependencies = [
  "crossbeam-channel",
  "gtk4",
@@ -3468,8 +3460,7 @@ dependencies = [
 [[package]]
 name = "nsh-platform-macos"
 version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b216d5cda484c4898a8ff5a0ef6c735840fcece7d53e0b23574c15f56dc54606"
+source = "git+https://github.com/longbridge/nsh?rev=d01542d4366a9a10f672c7ad8dfc829d4cdbb511#d01542d4366a9a10f672c7ad8dfc829d4cdbb511"
 dependencies = [
  "block2",
  "crossbeam-channel",
@@ -3498,8 +3489,7 @@ dependencies = [
 [[package]]
 name = "nsh-platform-tui"
 version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "56e6b903d0aa532ba8edb8c724705ceb18e1752f9f66c5f3ecf0b95c77b71e78"
+source = "git+https://github.com/longbridge/nsh?rev=d01542d4366a9a10f672c7ad8dfc829d4cdbb511#d01542d4366a9a10f672c7ad8dfc829d4cdbb511"
 dependencies = [
  "base64 0.22.1",
  "crossbeam-channel",
@@ -3521,8 +3511,7 @@ dependencies = [
 [[package]]
 name = "nsh-platform-windows"
 version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "59ff20e33641dd6af6b9f413d2f8a3e5bec670bcec61f9da3b9a51558be0fb81"
+source = "git+https://github.com/longbridge/nsh?rev=d01542d4366a9a10f672c7ad8dfc829d4cdbb511#d01542d4366a9a10f672c7ad8dfc829d4cdbb511"
 dependencies = [
  "crossbeam-channel",
  "image",
@@ -3542,8 +3531,7 @@ dependencies = [
 [[package]]
 name = "nsh-testing"
 version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "86357683f238fa2a953603c1e5683248b1f8c81dac15fd7080ec6c8bbb012242"
+source = "git+https://github.com/longbridge/nsh?rev=d01542d4366a9a10f672c7ad8dfc829d4cdbb511#d01542d4366a9a10f672c7ad8dfc829d4cdbb511"
 dependencies = [
  "base64 0.22.1",
  "crossbeam-channel",
@@ -3566,8 +3554,7 @@ dependencies = [
 [[package]]
 name = "nsh-tui-host"
 version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "11ac7bb673a923290a7f982011cb58ba8c36d7ef3a27e149cf61e4b95cce5db4"
+source = "git+https://github.com/longbridge/nsh?rev=d01542d4366a9a10f672c7ad8dfc829d4cdbb511#d01542d4366a9a10f672c7ad8dfc829d4cdbb511"
 dependencies = [
  "base64 0.22.1",
  "clap",
@@ -3579,14 +3566,14 @@ dependencies = [
  "nsh-platform-tui",
  "ratatui-core",
  "ratatui-crossterm",
+ "serde_json",
  "windows-sys 0.61.2",
 ]
 
 [[package]]
 name = "nsh-updater"
 version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a3cfca07f5ceb6b15eb13fb0c545523ed1f9e2b11ad6f9805bd49d0b7c474fc7"
+source = "git+https://github.com/longbridge/nsh?rev=d01542d4366a9a10f672c7ad8dfc829d4cdbb511#d01542d4366a9a10f672c7ad8dfc829d4cdbb511"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",
@@ -3604,8 +3591,7 @@ dependencies = [
 [[package]]
 name = "nsh-windows-app"
 version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "60d2c341d89068a7f01e6fceaed0627d33bc4982926d3b094fc27f29a3313b7f"
+source = "git+https://github.com/longbridge/nsh?rev=d01542d4366a9a10f672c7ad8dfc829d4cdbb511#d01542d4366a9a10f672c7ad8dfc829d4cdbb511"
 dependencies = [
  "log",
  "nsh-base",
@@ -3617,7 +3603,7 @@ dependencies = [
 
 [[package]]
 name = "nsvim-native"
-version = "0.2.5"
+version = "0.2.6"
 dependencies = [
  "dirs",
  "editor-core",
@@ -5023,9 +5009,9 @@ checksum = "69cdb34c158ceb288df11e18b4bd39de994f6657d83847bdffdbd7f346754b0f"
 
 [[package]]
 name = "r-efi"
-version = "6.0.0"
+version = "7.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
+checksum = "985ede7b27e96936c369ba18787c9178af0ef38d130792fc88e936242a7071c4"
 
 [[package]]
 name = "radix_trie"
@@ -5063,7 +5049,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8f6fa277c67e6ea590466f04c3fe82cb509f0864fe470643e5570de9514a9b11"
 dependencies = [
  "chacha20",
- "getrandom 0.4.3",
+ "getrandom 0.4.4",
  "rand_core 0.10.1",
 ]
 
@@ -6603,7 +6589,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.3",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
@@ -7492,7 +7478,7 @@ version = "1.29.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3c14b15dffa2f4bd712103e857140aa04a4f2ff6e955c77d7eb8e53ee02a3b64"
 dependencies = [
- "getrandom 0.4.3",
+ "getrandom 0.4.4",
  "js-sys",
  "wasm-bindgen",
 ]
@@ -8108,7 +8094,7 @@ dependencies = [
  "constant_time_eq 0.6.2",
  "crc32fast",
  "flate2",
- "getrandom 0.4.3",
+ "getrandom 0.4.4",
  "indexmap",
  "libc",
  "memchr",
