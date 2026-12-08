@@ -37,13 +37,23 @@ impl SinkText {
 
     fn take(&mut self) -> String {
         let text = std::mem::take(&mut self.pending);
-        let common = self.sent.char_indices().zip(text.chars()).find(|((_, a), b)| a != b).map(|((i, _), _)| i);
-        let common = common.unwrap_or_else(|| self.sent.len().min(text.len()));
-        // A change that only deletes types nothing: Backspace is a key the editor took.
-        let typed = text[common..].to_owned();
+        let typed = inserted(&self.sent, &text).to_owned();
         self.sent = text;
         typed
     }
+}
+
+/// What `new` inserts into `old`: the text between their common start and common end. The text
+/// is not always added at the end: an input method can commit with the input's caret moved
+/// (by its own arrows, or a click) or replace a range, and taking everything after the first
+/// difference would send the text after the caret again, which the editor already has.
+/// A change that only deletes types nothing: Backspace is a key the editor took.
+fn inserted<'a>(old: &str, new: &'a str) -> &'a str {
+    let start = old.char_indices().zip(new.chars()).find(|((_, a), b)| a != b).map(|((i, _), _)| i);
+    let start = start.unwrap_or_else(|| old.len().min(new.len()));
+    let (old_rest, new_rest) = (&old[start..], &new[start..]);
+    let end = old_rest.chars().rev().zip(new_rest.chars().rev()).take_while(|(a, b)| a == b).map(|(c, _)| c.len_utf8()).sum::<usize>();
+    &new_rest[..new_rest.len() - end]
 }
 
 /// Whether `k` types text into the hidden input: a character with no modifier but Shift.
@@ -149,6 +159,18 @@ mod tests {
         // The commit is reported only with the composition's end.
         assert_eq!(sent(&[Err(true), Ok("ni"), Err(false)]), ["ni"]);
         assert_eq!(sent(&[Err(true), Ok("zhong"), Ok("中文"), Err(false)]), ["中文"]);
+    }
+
+    #[test]
+    fn a_commit_before_the_end_sends_only_itself() {
+        // The input's caret is not at its end: the commit lands before text already sent.
+        assert_eq!(sent(&[Ok("你好"), Err(true), Ok("你中好"), Err(false)]), ["你好", "中"]);
+        assert_eq!(sent(&[Ok("abc"), Ok("aXbc")]), ["abc", "X"]);
+        // A commit that replaces a range sends only the new text.
+        assert_eq!(sent(&[Ok("ab"), Err(true), Ok("a中文"), Err(false)]), ["ab", "中文"]);
+        // Repeated characters: the inserted one, not the old ones.
+        assert_eq!(sent(&[Ok("aa"), Ok("aaa")]), ["aa", "a"]);
+        assert_eq!(sent(&[Ok("中文"), Ok("中文中文")]), ["中文", "中文"]);
     }
 
     #[test]
