@@ -14,13 +14,14 @@ use nsh_core::keymap::Keystroke;
 pub struct SinkText {
     sent: String,
     composing: bool,
-    pending: String,
+    /// The input's text from its last change that was not sent yet.
+    pending: Option<String>,
 }
 
 impl SinkText {
     /// The input's text changed to `text`: what was typed, empty while composing.
     pub fn changed(&mut self, text: &str) -> String {
-        self.pending = text.to_owned();
+        self.pending = Some(text.to_owned());
         if self.composing { String::new() } else { self.take() }
     }
 
@@ -35,8 +36,13 @@ impl SinkText {
         self.composing
     }
 
+    /// A composition can end with no change after the last one sent (Backspace deleted it, Escape
+    /// cancelled it, or the end comes before the commit's change): then the input still holds the
+    /// text sent, and nothing is typed.
     fn take(&mut self) -> String {
-        let text = std::mem::take(&mut self.pending);
+        let Some(text) = self.pending.take() else {
+            return String::new();
+        };
         let typed = inserted(&self.sent, &text).to_owned();
         self.sent = text;
         typed
@@ -171,6 +177,16 @@ mod tests {
         // Repeated characters: the inserted one, not the old ones.
         assert_eq!(sent(&[Ok("aa"), Ok("aaa")]), ["aa", "a"]);
         assert_eq!(sent(&[Ok("中文"), Ok("中文中文")]), ["中文", "中文"]);
+    }
+
+    #[test]
+    fn a_composition_that_ends_with_no_change_types_nothing() {
+        // Backspace deletes the pinyin, or Escape cancels it: the input keeps the text sent.
+        let ev = [Ok("你好"), Err(true), Err(false), Ok("你好a")];
+        assert_eq!(sent(&ev), ["你好", "a"]);
+        // The end is reported before the change that commits.
+        let ev = [Ok("你"), Err(true), Err(false), Ok("你好")];
+        assert_eq!(sent(&ev), ["你", "好"]);
     }
 
     #[test]
