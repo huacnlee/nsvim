@@ -1,9 +1,9 @@
 {
   "name": "NsVim",
   "id": "dev.nsvim.app",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "build": 1,
-  "nsh": ">=0.7",
+  "nsh": ">=0.9",
   "theme": "theme.json",
   "updater": { "github": "huacnlee/nsvim" },
   "fileTypes": [

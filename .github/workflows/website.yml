@@ -16,8 +16,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # The NSH release that builds NsVim: the repository variable NSH_VERSION (`v0.8.0`, `nightly`, ...), read by
-  # nsh.dev/install.sh and install.ps1, so switching needs no commit: `gh variable set NSH_VERSION -R huacnlee/nsvim -b v0.8.1`.
+  # The NSH release that builds NsVim: the repository variable NSH_VERSION (`v0.9.0`, `nightly`, ...), read by
+  # nsh.dev/install.sh and install.ps1, so switching needs no commit: `gh variable set NSH_VERSION -R huacnlee/nsvim -b v0.9.1`.
   NSH_VERSION: ${{ vars.NSH_VERSION || 'nightly' }}
 
 jobs:
