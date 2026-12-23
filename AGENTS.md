@@ -7,7 +7,7 @@ A modal code editor. The core and all app state are Rust. The screens are TSX on
 ## Commands
 
 ```sh
-nsh run                                       # the app in a window (NSH 0.7 or later)
+nsh run                                       # the app in a window (NSH 0.11 or later)
 nsh check                                     # cargo check, the nsvim-native types, tsc
 nsh build                                     # the crate and the TSX bundle. Read its warnings
 TMPDIR=~/.cache/nsvim-test-tmp cargo test     # every test: core, app, Headless

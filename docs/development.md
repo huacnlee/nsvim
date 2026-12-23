@@ -3,7 +3,7 @@
 ## Build and run
 
 ```sh
-nsh run                  # the app in a window. TSX edits apply at once (NSH 0.7 or later)
+nsh run                  # the app in a window. TSX edits apply at once (NSH 0.11 or later)
 nsh check                # cargo check, the nsvim-native types, and tsc over the TSX
 nsh build                # the crate and the TSX bundle. Read its warnings
 cargo build --release    # target/release/nsvim
