@@ -219,6 +219,15 @@ fn run_check(
         f.settle(what, done);
     }
     tested.push(id);
+    // A keymap moves the keyboard between the editor and the hidden text input, whose shortcuts
+    // come one batch after its focus. Escape before that leaves the input, and no key arrives.
+    if id.starts_with("keymap=") {
+        let start = Instant::now();
+        while !f.read(|a| a.keyboard_settled()) || !f.ui.settle() {
+            assert!(start.elapsed() < Duration::from_secs(20), "the keyboard never followed {id}");
+            f.ui.wait(Duration::from_millis(5)).unwrap();
+        }
+    }
     f.keys("\x1b");
 }
 
