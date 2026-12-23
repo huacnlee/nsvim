@@ -135,7 +135,7 @@ its name. The aliases name that folder, so they break after `mise upgrade`. Use 
 
 ## Build from source
 
-You need Rust, the [NSH CLI](https://nsh.dev/docs/installation) 0.7, and on Linux the GTK 4
+You need Rust, the [NSH CLI](https://nsh.dev/docs/installation) 0.11, and on Linux the GTK 4
 development packages (`libgtk-4-dev` on Debian and Ubuntu).
 
 ```sh

@@ -34,7 +34,7 @@ irm https://huacnlee.github.io/nsvim/install.ps1 | iex
 
 The program reads its interface from `nsh/bundle.nshc` next to it, so `cargo install` alone does
 not make a program that runs. Build with Rust and the [NSH CLI](https://nsh.dev/docs/installation)
-0.7. On Linux, the build also needs the GTK 4 development packages.
+0.11. On Linux, the build also needs the GTK 4 development packages.
 
 ```sh
 git clone https://github.com/huacnlee/nsvim && cd nsvim
