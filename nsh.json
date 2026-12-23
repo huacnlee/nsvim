@@ -3,7 +3,7 @@
   "id": "dev.nsvim.app",
   "version": "0.2.7",
   "build": 1,
-  "nsh": ">=0.9",
+  "nsh": ">=0.11",
   "theme": "theme.json",
   "updater": { "github": "huacnlee/nsvim" },
   "fileTypes": [

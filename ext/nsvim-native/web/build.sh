@@ -1,7 +1,7 @@
 #!/bin/sh
 # Builds nsvim for the web and puts the static site in website/public/demo/.
 #
-# It needs Rust with the wasm32-unknown-unknown target, clang, llvm-ar and the NSH CLI 0.7.0.
+# It needs Rust with the wasm32-unknown-unknown target, clang, llvm-ar and the NSH CLI 0.11.0.
 # Run it from any folder. Give another output folder as the first argument.
 set -eu
 

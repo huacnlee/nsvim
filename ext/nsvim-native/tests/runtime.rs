@@ -367,7 +367,7 @@ fn untitled(dir: &Path, pick: Option<PathBuf>) -> Headless {
     typ(&mut app, &["escape"]);
     app.wait_for("text:/hello/").unwrap();
     app.answer_dialogs_myself();
-    app.on_pick_save_path(pick).unwrap();
+    app.on_save_dialog(pick).unwrap();
     app
 }
 

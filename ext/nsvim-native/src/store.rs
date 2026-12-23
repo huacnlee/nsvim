@@ -248,10 +248,9 @@ impl Session {
                 }
             }
             Effect::ChooseFolder(start, then) => {
-                let dialog = nsh_core::file_dialog::OpenDialog::folders().title("Open project").button_label("Open").directory(start);
-                let answer = nsh_core::element::pick_paths(dialog);
+                let answer = nsh_core::element::file_dialog().title("Open project").button_label("Open").directory(start).open_folder();
                 spawn(async move {
-                    let picked = answer.await.map(|p| p.and_then(|v| v.into_iter().next()));
+                    let picked = answer.await;
                     me.update(|a, tx| then(a, picked, tx));
                     crate::exports::refocus_keys();
                 });
@@ -303,8 +302,7 @@ impl Session {
                 });
             }
             Effect::ChooseSavePath(start, then) => {
-                let dialog = nsh_core::file_dialog::SaveDialog::new().directory(start);
-                let answer = nsh_core::element::pick_save_path(dialog);
+                let answer = nsh_core::element::file_dialog().directory(start).save_file();
                 spawn(async move {
                     let picked = answer.await;
                     me.update(|a, tx| then(a, picked, tx));
